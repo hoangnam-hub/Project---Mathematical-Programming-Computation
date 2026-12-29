@@ -1,0 +1,10 @@
+Section 4.2: detection of suboptimal results
+                                    instances   suboptimal reported value differs from true cost
+Class A, M = 100, revenue inside          480          242                                  242
+Class A, M = 100, revenue outside         480           14                                   11
+Class C, M = 0.05                          30           27                                   27
+Class C, M = 0.10                          30           26                                   26
+Class C, M = 0.20                          30           22                                   22
+Class C, M = 0.50                          30            6                                    6
+Class C, M = 1.00                          30            0                                    0
+A second evaluation of the returned decision exposes 334 of 337 suboptimal results.

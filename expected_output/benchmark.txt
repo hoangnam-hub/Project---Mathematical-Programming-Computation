@@ -1,0 +1,31 @@
+Section 4.4: benchmark data of the OR-Library
+  data check, cap71 without uncertainty: optimal value 932615.750, published value 932615.750
+  data     facilities  S    method                 status       seconds   nodes  largest multiplier  value            cost of the decision   gap %
+  cap41        16     0.3  BFBC                   time_limit    1800.1      76             nan      14005.4006      14005.4006         0.38  <-- not solved
+  cap41        16     0.3  Gurobi, M=10           optimal        150.9    1801            1.30      14005.4006      14005.4006         0.00
+  cap41        16     0.3  Gurobi, proved bound   optimal        159.1    2532            1.30      14005.4006      14005.4006         0.00
+  cap41        16     0.6  BFBC                   time_limit    1800.2      58             nan      16237.9905      16237.9905         1.18  <-- not solved
+  cap41        16     0.6  Gurobi, M=10           optimal        727.4    5518            1.75      16177.7506      16177.7506         0.00
+  cap41        16     0.6  Gurobi, proved bound   optimal        542.9    8098            1.75      16177.7506      16177.7506         0.00
+  cap71        16     0.3  BFBC                   time_limit    1800.0      50             nan      11623.8896      11623.8896         7.06  <-- not solved
+  cap71        16     0.3  Gurobi, M=10           optimal        126.6     615            2.04      11623.8896      11623.8896         0.00
+  cap71        16     0.3  Gurobi, proved bound   optimal        147.4    1412            2.04      11623.8896      11623.8896         0.00
+  cap71        16     0.6  BFBC                   time_limit    1800.0      47             nan      12396.7436      12396.7436         7.74  <-- not solved
+  cap71        16     0.6  Gurobi, M=10           optimal        251.2    1300            2.00      12396.7436      12396.7436         0.00
+  cap71        16     0.6  Gurobi, proved bound   optimal        302.2    2089            2.00      12396.7436      12396.7436         0.00
+  cap81        25     0.3  BFBC                   time_limit    1800.0      11             nan      11313.4154      11313.4154         4.49  <-- not solved
+  cap81        25     0.3  Gurobi, M=10           time_limit    1800.3   10256            2.09      11334.4685      11334.4685         3.03  <-- not solved
+  cap81        25     0.3  Gurobi, proved bound   time_limit    1800.3   12229            2.03      11330.5092      11330.5092         5.88  <-- not solved
+  cap101       25     0.3  BFBC                   time_limit    1800.1       4             nan       9811.6898       9811.6898        18.27  <-- not solved
+  cap101       25     0.3  Gurobi, M=10           optimal       1432.4   12522            1.32       9811.6896       9811.6898         0.00
+  cap101       25     0.3  Gurobi, proved bound   optimal       1040.4   15743            1.32       9811.6898       9811.6898         0.00
+  BFBC                   solved 0 of 6
+  Gurobi, M=10           solved 5 of 6
+  Gurobi, proved bound   solved 5 of 6
+  speed check: 0.33 to 0.40 s
+
+  Which formulation is faster? Standard formulation with the bound proved in advance, against BFBC
+  instances         number   proved bound          standard faster   ours faster   neither solved
+  Class C             12     1.1 to 2.1                   12               0             0
+  benchmark data       6     47.3 to 111.1                 5               0             1
+  Class B             34     579.4 to 37882.1              2              32             0

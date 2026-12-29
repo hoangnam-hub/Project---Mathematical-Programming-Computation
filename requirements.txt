@@ -1,0 +1,9 @@
+# Python 3.12 or newer. These versions were used for the recorded results; other recent versions should work as well.
+numpy==2.4.6
+scipy==1.18.0
+pandas==3.0.3
+highspy==1.16.1
+matplotlib==3.11.2
+# compiler for two small C files; needed on Windows only (Linux and macOS use gcc or cc)
+ziglang==0.17.1; platform_system == "Windows"
+# only for the runs with Gurobi (needs a full licence, for example an academic one):  pip install gurobipy==13.0.2

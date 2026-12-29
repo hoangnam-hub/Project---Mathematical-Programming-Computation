@@ -1,0 +1,14 @@
+Limits of the methods
+Class B with a strong decision effect, 300 seconds, splitting only:
+ I    N   S  seed     status        cost       bound    gap  seconds  nodes
+15  100 0.8     1 time_limit -56132.4996 -72954.5248 0.2997 300.1125    144
+15  100 0.9     1 time_limit -59779.5980 -83417.6652 0.3954 300.0976    238
+15  500 0.9     1    optimal -58506.0413 -58506.0413 0.0000  92.1102     39
+15  500 1.0     1 time_limit -62587.6636 -87582.6528 0.3994 300.1073    100
+20  100 0.9     1 time_limit -76395.8922 -96419.3155 0.2621 300.0830    234
+20  500 0.9     1 time_limit -72640.8863 -73403.1369 0.0105 300.1562    112
+20 2000 0.9     1    optimal -72304.0317 -72304.0317 0.0000  97.8080     13
+20 2000 1.0     1 time_limit -77126.6866 -81951.0958 0.0626 300.2082     48
+Solved 2 of 8; gaps of the others 1.0% to 39.9%.
+
+Binary uncertainty, 60 seconds: product formulation solved 16 of 22, standard formulation with the valid bound 22 of 22.

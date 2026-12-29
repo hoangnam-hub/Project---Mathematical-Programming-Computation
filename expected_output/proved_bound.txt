@@ -1,0 +1,13 @@
+Table 5: Class B, bound proved in advance
+34 instances; bounds proved in advance: M from 579 to 37882, median 5996
+  Gurobi, proved bound       solved 31 of 34, mean time   39.9 s, median nodes 461
+  BFBC                       solved 34 of 34, mean time   15.3 s, median nodes 7
+  runs of Table 5, ours      solved 34 of 34, mean time   15.3 s, median nodes 7
+  runs of Table 5, M=10      solved 34 of 34, mean time   22.9 s, median nodes 121
+  runs of Table 5, M=100     solved 31 of 34, mean time   35.6 s, median nodes 381
+  runs of Table 5, M=1e4     solved 31 of 34, mean time   37.7 s, median nodes 474
+  runs of Table 5, ind       solved 30 of 34, mean time   60.6 s, median nodes 652
+  runs of Table 5, direct    solved 27 of 34, mean time  133.0 s, median nodes 7296
+  both solve 31, ours faster on 29, ratio of times: median 2.65, range 0.68 to 7.5
+  incorrect results reported as optimal: 0
+  speed check: 0.31 to 0.38 s

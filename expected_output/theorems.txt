@@ -1,0 +1,46 @@
+Random tests of the theorems
+Test 1 (Theorems 2 to 4, all decisions allowed)
+   problems                                   150
+   nodes                                      2844
+   points                                     1500
+   largest violation of the bound             3.686e-14
+   largest error at single decisions          6.395e-14
+   largest difference of the two sides        8.869e-13
+   largest difference to direct rule          3.645e-14
+   largest difference constant rules          6.967e-14
+   largest error of the method                0
+   wrong if constraints on Y are left out     2
+Test 2 (no rule at the root)
+   problems                                   200
+   root without rule                          149
+   largest error of the method                0
+Test 3 (forbidden decisions)
+   problems                                   400
+   some decisions forbidden                   255
+   all decisions forbidden                    22
+   nodes                                      2089
+   simple bound violated                      0
+   simple bound wrongly infinite              0
+   rule test and program disagree             0
+   bound violated                             0
+   finite bound with forbidden decision       0
+   method wrong                               0
+Test 4 (Theorem 1, loss of the standard relaxation)
+   nodes                                      300
+   with a common distribution                 225
+   without                                    75
+   violations of theorem 1                    0
+Test 5 (Proposition 2, integrality tolerance)
+   problems for proposition 2                 300
+   with a common distribution                 190
+   allowed decisions                          1300
+   points within the tolerance                2600
+   cases with the condition of part iii       2600
+   violations of part i                       0
+   violations of part ii                      0
+   violations of part iii                     0
+   violations of part iv                      0
+   example limit                              -0.025
+   example lowest value M 100                 -0.0005
+   example lowest value M 10000               -0.025
+Problems in total: 750

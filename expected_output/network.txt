@@ -1,0 +1,29 @@
+Table 5, Class C (network hardening)
+  scenarios  ours solved  time  valid solved  time  M=100 solved  time  M=1e4 solved  time  M=1e4 IF solved  time  ind solved  time  direct solved  time
+  529                  6    18             6     0             5    10             0   600                6     0           0   600              0   600
+  5,489                5    95             6     3             5    14             1   310                6     3           0   600              0   600
+  All                 11    44            12     1            10    12             1   432               12     2           0   600              0   600
+  median nodes over solved instances: ours 13, valid 1, M=100 1, M=1e4 1, M=1e4 IF 9, ind --, direct --
+  against valid  both solve 11, ours faster on 0, ratio of times: median 0.03, range 0.01 to 0.1
+  against M=100  both solve 10, ours faster on 0, ratio of times: median 0.04, range 0.01 to 0.1
+  against M=1e4  both solve 1, ours faster on 0, ratio of times: median 0.09, range 0.09 to 0.1
+  against M=1e4 IF both solve 11, ours faster on 0, ratio of times: median 0.04, range 0.01 to 0.1
+  BFBC, 529 scenarios: 4.0 to 79.3 s, median nodes 76
+  BFBC, 5,489 scenarios: 27.8 to 600.1 s, median nodes 67
+  largest multiplier in a correct solution: 0.91
+  bounds proved in advance: M from 1.1 to 2.1
+  with these bounds, Gurobi solves 6 of 6 instances at the root node with 529 scenarios, 5 of 6 with 5,489
+  incorrect results reported as optimal: 13
+  speed check: 0.32 to 0.45 s
+
+  The 30 small instances, against the enumerated optimum:
+  method   runs  reported optimal  incorrect value  of these below the optimum  suboptimal decision  largest error of the value
+  ours       30                30                0                           0                    0                       0.00%
+  valid      30                30                0                           0                    0                       0.00%
+  M=100      30                30                1                           1                    0                       0.01%
+  M=1e4      30                30               10                          10                    2                       8.29%
+  M=1e4 IF   30                30                0                           0                    0                       0.00%
+  M=1e6      30                30               25                          25                   18                      19.98%
+  M=1e6 IF   30                30                0                           0                    0                       0.00%
+  ind        30                30                0                           0                    0                       0.00%
+  direct     30                30                0                           0                    0                       0.00%

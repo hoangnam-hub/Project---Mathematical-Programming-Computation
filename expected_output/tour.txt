@@ -1,0 +1,35 @@
+Tour: the main findings, computed now, without a commercial solver
+
+1. A bound that is too small gives a suboptimal plan with an optimality gap of zero (Figure 1a, Section 4.2)
+----------------------------------------------------------------------------------------------------
+   HiGHS, fixed bound M = 100:      gap 0, reported worst-case profit     2,353
+   the same plan, evaluated again:                                      17,205
+   best of all 32 plans (enumeration):                                  20,082
+   BFBC-S, no bound:                                                    20,082
+   [ok] the three numbers of Figure 1(a): 2,353 / 17,205 / 20,082
+   [ok] BFBC-S returns the enumerated optimum
+
+2. A valid bound is expensive, and Theorem 1 predicts when (Figure 2, Section 4.3)
+----------------------------------------------------------------------------------------------------
+   Network hardening with 32 lines, valid bound M = 10^4. Theorem 1: the loss is limited for S <= 6/13 = 0.46153...,
+   and grows without limit for larger S.
+   S            root gap of the relaxation    nodes used by HiGHS
+   0.4615                              25%                     35
+   0.4616                             457%                    540
+   0.5000                          320701%                    957
+   [ok] the root gap changes its behaviour between S = 0.4615 and S = 0.4616
+   [ok] so does the size of the search tree
+
+3. Without a bound the relaxation stays strong (Section 4.4)
+----------------------------------------------------------------------------------------------------
+   The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.0 s
+   Class A, 8 facilities, BFBC-S: 19 nodes, 0.07 s (Gurobi with M = 10^6 needs 2^9 - 1 = 511 nodes, Table 4)
+   [ok] root gap below 1% where the standard relaxation has 320,701%
+   [ok] the optimum of all 256 plans, in 19 nodes
+
+4. The optimum can be verified without any solver, in integer arithmetic (Section 4.5)
+----------------------------------------------------------------------------------------------------
+   certificate_I30_N500_S0.3_seed1.json: 30 facilities, 500 scenarios, proved relative gap 5.5e-12
+   [ok] certificate accepted; 6 more in the folder certificates/
+
+ALL FINDINGS CONFIRMED (27 seconds)

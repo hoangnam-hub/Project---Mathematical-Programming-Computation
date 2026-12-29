@@ -1,0 +1,12 @@
+Bounds on the multipliers that can be proved in advance
+60 cases. Largest optimal multiplier divided by its valid bound: 0.247 (mean condition), 0.159 (second moment).
+The instances of Table 4, S = 0.3: valid bound as one number between 1264 and 1579.
+The instances of Table 4, S = 0.9: valid bound as one number between 15677 and 16390.
+
+Class B, 24 instances of Table 5 (seeds 1 to 3): 20 have a distribution rule with a slack (0.001 to 0.041); bound from 579 to 37882, median 1328.
+  For the other 4 a decision is forbidden, and there is no such bound.
+  12 small instances, 1408 decisions: largest sum of multipliers divided by the bound: at most 0.050.
+
+Class C, the 12 instances of Table 5: bound of Lemma S1 from 1.08 to 2.10.
+  All 119 instances: bound from 0.98 to 2.10.
+  30 small instances, six decisions each: largest needed bound divided by the bound of Lemma S1: at most 1.0000.

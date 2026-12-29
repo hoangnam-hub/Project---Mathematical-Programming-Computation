@@ -1,0 +1,21 @@
+Forbidden decisions in the standard formulation
+Without the excluding constraints (Gurobi, 600 s). decision_forbidden = 1: the returned decision has an empty ambiguity set.
+ I   S  seed     M     status  reported  true_cost  decision_forbidden
+15 0.3     3    10    optimal  -51866.0   -51866.0                   0
+15 0.3     3   100    optimal  -51866.0   -51866.0                   0
+15 0.3     3 10000    optimal -258236.0        NaN                   1
+15 0.3     3   ind  unbounded  -51462.0   -51462.0                   0
+15 0.6     3    10    optimal  -56518.0   -56518.0                   0
+15 0.6     3   100    optimal  -56518.0   -56518.0                   0
+15 0.6     3 10000    optimal -258236.0        NaN                   1
+15 0.6     3   ind time_limit  -55650.0   -55650.0                   0
+20 0.3     3    10    optimal  -60676.0   -60676.0                   0
+20 0.3     3   100    optimal  -60676.0   -60676.0                   0
+20 0.3     3 10000 time_limit -135416.0        NaN                   1
+20 0.3     3   ind time_limit  -58651.0   -58651.0                   0
+20 0.6     3    10 time_limit  -64310.0   -64310.0                   0
+20 0.6     3   100 time_limit  -63937.0   -63937.0                   0
+20 0.6     3 10000 time_limit -135416.0        NaN                   1
+20 0.6     3   ind time_limit  -58068.0   -58068.0                   0
+
+With the excluding constraints, small instances with forbidden decisions: 8 of 8 runs return the enumerated optimum.

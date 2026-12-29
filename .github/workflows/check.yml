@@ -1,0 +1,20 @@
+name: check
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python reproduce.py tour
+      - run: python reproduce.py check
+      - run: python examples/own_model.py
+      - run: python reproduce.py table2 valid_bounds hardening --run --sample

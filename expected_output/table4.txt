@@ -1,0 +1,17 @@
+Table 4: comparison on Class A
+Medians of the times in seconds; 'in' and 'out': the revenue is inside or outside the worst case.
+  method                  optimal  value  set  8: in  out  nodes  12: in  out  15: solved
+  BFBC-S (Section 3.4)         20     20   20   0.09          19    0.37           6 of 6
+  Products as they are         20     20   20    3.9  3.3    511     126  127     0 of 12
+  Indicator constraints        20     20   20    4.2  3.8    511     146  149     0 of 12
+  M=10^6                       20     20   20    4.4   --    511      --   --          --
+  Proved bound, uniform        20     20   20    7.2  7.0    511     153  170     0 of 12
+  Proved bound, per site       20     20   20    8.1  8.3    418     148  188     0 of 12
+  M=100                        20      0   12    5.7   --    360      --   --          --
+  M=10^8                        6     17   17   12.6   --    511      --   --          --
+
+BFBC-S: 17 to 41 nodes.
+Smallest ratio of times, over all instances and all settings of the solver: 21.2.
+M=100: reported value differs from the true one by 17% to 65%.
+M=1e8: reported optimal, but the returned set costs 3.0% more (S=0.3, seed 5).
+Speed check: 0.31 to 0.44 s.

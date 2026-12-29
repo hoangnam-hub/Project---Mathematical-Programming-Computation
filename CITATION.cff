@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper."
+title: "ddro_exact: exact methods for decision-dependent distributionally robust optimization without bounds on dual multipliers"
+type: software
+version: 1.0.0
+date-released: 2026-12-29
+license: MIT
+repository-code: "https://github.com/hoangnam-hub/ddro_exact"
+authors:
+  - family-names: Nguyen
+    given-names: "Hoang Nam"
+    orcid: "https://orcid.org/0000-0001-7743-0779"
+    affiliation: "University of Science, Vietnam National University, Ho Chi Minh City"
+preferred-citation:
+  type: unpublished
+  title: "The cost of big-M bounds in decision-dependent distributionally robust optimization and a bound-free branch-and-cut method"
+  year: 2026
+  authors:
+    - family-names: Nguyen
+      given-names: "Hoang Nam"
+      orcid: "https://orcid.org/0000-0001-7743-0779"

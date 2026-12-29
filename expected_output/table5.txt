@@ -1,0 +1,29 @@
+Table 5: comparison on Class B
+  I    ours solved  time  M=10 solved  time  M=100 solved  time  M=1e4 solved  time  ind solved  time  direct solved  time
+  8             10     4           10     4            10     6            10     6          10     7             10    11
+  12            10    10           10    13            10    20            10    22          10    41             10   180
+  15            10    30           10    34            10    55            10    63           9   145              7   383
+  20            10    80           10   146             5   309             5   320           4   494              2   564
+  All           40    22           40    29            35    46            35    49          33    81             29   163
+  median nodes over solved instances: ours 8, M=10 148, M=100 536, M=1e4 741, ind 769, direct 7296
+  against M=10   both solve 40, ours faster on 30, ratio of times: median 1.3, range 0.49 to 6.5
+  against M=100  both solve 35, ours faster on 31, ratio of times: median 1.9, range 0.68 to 7.6
+  against M=1e4  both solve 35, ours faster on 33, ratio of times: median 1.9, range 0.65 to 6.2
+  against ind    both solve 33, ours faster on 32, ratio of times: median 3.4, range 0.93 to 16.2
+  against direct both solve 29, ours faster on 29, ratio of times: median 10.3, range 1.46 to 51.1
+  largest multiplier in a correct solution: 5.7
+  incorrect results reported as optimal: 0
+  products without a bound, I = 8: complete tree of 511 nodes on 10 of 10 solved instances
+  products without a bound, I = 12: complete tree of 8191 nodes on 10 of 10 solved instances
+  products without a bound, I = 15: complete tree of 65535 nodes on 0 of 7 solved instances
+  products without a bound, I = 20: complete tree of 2097151 nodes on 0 of 2 solved instances
+  instances whose root node has no rule, seconds:
+method        M=10  M=100  M=1e4  direct    ind   ours  ours_split
+I  S   seed                                                       
+15 0.3 3      19.0   28.0   38.0   273.0   89.0   27.0        70.0
+   0.6 3      38.0   60.0   69.0   421.0  249.0   66.0       107.0
+20 0.3 3      51.0   93.0  141.0   600.0  495.0   81.0       210.0
+       4      78.0  265.0  288.0   600.0  600.0  160.0       185.0
+   0.6 3     234.0  600.0  600.0   600.0  600.0  115.0       331.0
+       4     487.0  600.0  600.0   600.0  600.0  337.0       350.0
+  speed check: 0.31 to 0.46 s

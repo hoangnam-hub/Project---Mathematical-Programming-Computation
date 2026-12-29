@@ -1,0 +1,15 @@
+Section 4.2: network hardening, small instances
+30 instances with 1024 to 16384 decisions and 529 scenarios.
+BFBC returns the enumerated optimum on 30 of 30; nodes: median 1, largest 7.
+The standard formulation with a bound of 10 in scaled units (HiGHS) returns it on 30 of 30.
+Optimal decisions harden 0 to 5 lines and place 2 to 4 generators.
+Smallest sufficient bound M: 0.180 to 0.832, median 0.419.
+In natural units, as a fraction of the largest scenario cost: 0.28 to 0.71, median 0.39.
+The second-best decision costs 0.02% to 1.9% more than the best (median 0.32%).
+
+  bound M  incorrect value  median error  suboptimal decision  of these: reported = true cost  median excess cost  HiGHS agrees
+     0.05               30        206.0%                   27                               0                6.8%         30 of 30
+     0.10               30        143.8%                   26                               0                3.8%         30 of 30
+     0.20               28         97.8%                   22                               0                2.4%         30 of 30
+     0.50                9         15.3%                    6                               0                1.5%         30 of 30
+     1.00                0             -                    0                               0                   -         30 of 30

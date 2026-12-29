@@ -1,0 +1,8 @@
+Section 1: the example of the introduction
+                         status    plan (1 = open)             reported profit      true worst case
+standard model, M = 100  optimal   1 1 1 1 0                             2,353               17,205
+standard model, M = 300  optimal   1 1 1 1 1                            19,517               20,082
+standard model, M = 1000 optimal   1 1 1 1 1                            20,082               20,082
+BFBC-S                   optimal   1 1 1 1 1                            20,082               20,082
+all 32 plans compared    optimal   1 1 1 1 1                            20,082               20,082
+The true worst case is computed by linear programs in the probabilities, without dual variables and without a bound.

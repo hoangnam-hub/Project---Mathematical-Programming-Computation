@@ -1,0 +1,15 @@
+One instance class, ambiguity sets of different width (Section 4.3)
+Median over the instances with the same S and width; gaps in percent of the optimal cost.
+     S  width  instances common member    proved bound  gap, standard form.  gap, BFBC nodes, BFBC
+   0.3   0.10          6        0 of 6            1574               2924.9        0.0           4
+   0.3   0.15          6        6 of 6             438                  9.1        0.2           5
+   0.3   0.20          6        6 of 6             260                  7.4        0.1           4
+   0.3   0.30          6        6 of 6             152                  4.8        0.2           6
+   0.3   0.40          6        6 of 6             113                  3.3        0.3           4
+   0.6   0.10          6        0 of 6            1426              11935.5        1.9          11
+   0.6   0.15          6        0 of 6             401               1812.0        1.1           9
+   0.6   0.20          6        0 of 6             248                453.5        0.4           8
+   0.6   0.30          6        6 of 6             149                 15.8        0.4           6
+   0.6   0.40          6        6 of 6             116                  8.7        0.2           4
+Instances with a common member: 36; bound 101 to 638; gap of the standard formulation 2.8% to 19.4%
+Instances without a common member: 24; bound 209 to 37235; gap of the standard formulation 406.7% to 248457.3%

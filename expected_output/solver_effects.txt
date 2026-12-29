@@ -1,0 +1,46 @@
+Section 4.3: threshold and root bound with Gurobi
+Median number of nodes on five instances; the predicted threshold is S = 6/13 = 0.46154
+        BFBC  Gurobi, proved bound  Gurobi, M=10^4
+S                                                 
+0.3000     3                     1               1
+0.3500     3                     1               1
+0.4000     3                     1               1
+0.4200     5                     1               1
+0.4400     5                     1               1
+0.4500     5                     1               1
+0.4600     5                     1               1
+0.4615     5                     1               1
+0.4616     5                     1               1
+0.4650     5                     1               1
+0.4700     5                     1               1
+0.4800     5                     1               1
+0.5000     5                     1               1
+0.5200    25                     1               1
+0.5500    27                     1               1
+0.6000    59                     1               1
+
+Errors through the tolerances of the solver (every bound here is valid, so the exact optimum of each model is the same):
+  method    runs  reported optimal  incorrect value  median / largest error  suboptimal decision  median / largest extra cost  shown by re-evaluation
+  valid       80                80                0                       -                    0                            -                  0 of 0
+  M=100       80                80                0                       -                    0                            -                  0 of 0
+  M=1e3       80                80               29           0.08% / 1.16%                    6                0.03% / 0.41%                  5 of 6
+  M=1e4       80                80               76         11.58% / 26.19%                   54               2.80% / 12.96%                54 of 54
+  M=1e4 IF    80                80                0                       -                    0                            -                  0 of 0
+  ours        80                80                0                       -                    0                            -                  0 of 0
+
+The same errors, ordered by the product of M and the integrality tolerance of Gurobi:
+  M       tolerance  product  runs  incorrect value  median / largest error  suboptimal decision  largest extra cost  shown by re-evaluation
+  1e+04   1e-09      1e-05      80                0         0.000% / 0.00%                    0                0.0%                  0 of 0
+  1e+02   1e-05      1e-03      80                0         0.000% / 0.00%                    0                0.0%                  0 of 0
+  1e+03   1e-05      1e-02      80               29         0.000% / 1.16%                    6                0.4%                  5 of 6
+  1e+05   1e-06      1e-01      80               75       10.868% / 26.19%                   55               13.0%                55 of 55
+  1e+03   1e-04      1e-01      80               74       11.405% / 23.94%                   54               13.4%                53 of 54
+  1e+04   1e-05      1e-01      80               76       11.312% / 26.19%                   54               13.0%                54 of 54
+  1e+05   1e-05      1e+00      80               79       24.215% / 50.12%                   75               27.3%                75 of 75
+  1e+06   1e-05      1e+01      80               77       25.070% / 50.12%                   73               27.3%                73 of 73
+  All pairs together: a second evaluation of the returned decision exposes 315 of 317 suboptimal results.
+Class A, 10 instances, median root gap: linear relaxation with M* 3536.7%, after Gurobi's cuts 1353.0%; ours 2.2% (smaller on 10)
+   with the proved bound: 214402%, after Gurobi's cuts 114044%; ours is smaller on 10
+Class B, 20 instances, median root gap: linear relaxation with M* 11.5%, after Gurobi's cuts 0.6%; ours 1.2% (smaller on 11)
+   with the proved bound: 7029%, after Gurobi's cuts 3956%; ours is smaller on 20
+Class C, 6 instances, median root gap: linear relaxation with M* 54.4%, after Gurobi's cuts 0.0%; ours 2.9% (smaller on 1)

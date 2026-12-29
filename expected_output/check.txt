@@ -1,0 +1,14 @@
+Quick check of the installation
+   Gurobi: not installed (needed only for the baseline of Tables 3 to 5 and for Figure 2)
+   Class A, 5 facilities: BFBC-S returns the enumerated optimum                               ok (-9784.483)
+   Class A, 8 facilities: BFBC-S returns the enumerated optimum                               ok (-59700.514)
+   Class A: evaluation by linear programs in the probabilities agrees                         ok 
+   Class A: the standard formulation with a valid bound returns the optimum                   ok (4 s)
+   Class B: BFBC returns the enumerated optimum                                               ok (-5267.507)
+   Class B: its certificate is accepted by the exact checker                                  ok (gap 2e-13)
+   Class B with a forbidden decision, extra inequality: the enumerated optimum                ok (3 nodes)
+   Class B with a forbidden decision, splitting: the enumerated optimum                       ok (13 nodes)
+   Class B with a forbidden decision: the standard formulation, M = 10, returns the optimum   ok (4 s)
+   Class C (network hardening): BFBC returns the enumerated optimum                           ok (1831.167)
+   Class C: the standard formulation, M = 10, returns the optimum                             ok 
+   ALL CHECKS PASSED (19 seconds)

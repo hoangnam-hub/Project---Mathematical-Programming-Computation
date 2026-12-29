@@ -1,0 +1,12 @@
+Section 4.5: agreement with enumeration
+  class                                                 instances  number  forbidden  solved  equal
+  A      I in {5,8,10,12}; S in {0.3,0.6,0.9}; p in {150,225,300}     630          0     630    630
+  A                            I in {12,15,18,20}; S in {0.3,0.9}      24          0      24     24
+  B               I in {5,6,8}; N in {50,100}; two ambiguity sets      24          0      24     24
+  B                         I in {5,6,8,10}; S in {0.7,0.8,0.9,1}      60         31      57     57
+  B                                I=5,6,7; narrow ambiguity sets      60         55      60     60
+  B             I in {6,8,10}; S in {0.3,0.6}; with Proposition 4      82         82      82     82
+
+Rows 4 and 5: 86 instances with forbidden decisions; share of forbidden decisions 0.1% to 94%; 5 instances without any allowed decision.
+Not solved in 150 seconds: 3; gaps 16% to 26%; the decision held is optimal in 3; the lower bound is valid in 3.
+Last row: 'open nothing' is forbidden in 82 of 360 instances; the inequality was used in 68 of the 82 solved ones; forbidden decisions in the others: 2 to 7.

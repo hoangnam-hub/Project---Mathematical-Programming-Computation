@@ -1,0 +1,11 @@
+{
+ "system": "Windows-11-10.0.26300-SP0",
+ "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+ "cores": 16,
+ "python": "3.14.6",
+ "numpy": "2.4.6",
+ "scipy": "1.18.0",
+ "pandas": "3.0.3",
+ "highspy": "1.16.1",
+ "gurobipy": "13.0.2"
+}

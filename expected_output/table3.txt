@@ -1,0 +1,37 @@
+Table 3: errors through the integrality tolerance
+Leading term of the limit for the error that the tolerance of a solver can cause, in percent of the optimal cost (80 instances):
+          count    min    50%      max
+product                               
+0.00000    80.0   0.00   0.00     0.00
+0.00001    80.0   0.00   0.01     0.01
+0.00100    80.0   0.38   0.85     1.30
+0.01000    80.0   3.17   7.59    11.72
+0.10000    80.0  10.67  26.35    61.98
+1.00000    80.0  15.97  33.61   344.22
+10.00000   80.0  15.97  34.89  3181.80
+
+The same on both sides of the threshold 6/13 = 0.46154, median of five instances:
+product  1.0    10.0   100.0
+S                           
+0.4615    31.5   31.5   31.5
+0.4616    31.6   32.9   45.0
+
+Other solvers with their own tolerance 1e-6 and M = 1e5, time limit 60 seconds:
+  highs 80 runs, 45 reported as optimal; 24 of these with a suboptimal decision, up to 3.1% more expensive
+        largest error of the value in all runs 11.6%; errors above the limit: 0
+  scip  80 runs, 45 reported as optimal; 26 of these with a suboptimal decision, up to 9.3% more expensive
+        largest error of the value in all runs 25.6%; errors above the limit: 0
+
+The other term, c tol, in percent of the optimal cost: 4307 tol to 6806 tol
+The condition of Proposition 2 (iii) holds for all pairs of M and tolerance: bound of Lemma S1 + 3 * product <= M
+
+Gurobi (parts TH and TO of the timing runs) against the leading term; 'c tol' is the largest value of the other term:
+  M=1e+04 tol=1e-09 product=1e-05  80 runs, median error 0.00%, largest 0.00%, c tol 0.000007%, above the leading term: 0, equal to it: 0
+  M=1e+02 tol=1e-05 product=1e-03  80 runs, median error 0.00%, largest 0.00%, c tol 0.068059%, above the leading term: 0, equal to it: 0
+  M=1e+03 tol=1e-05 product=1e-02  80 runs, median error 0.00%, largest 1.16%, c tol 0.068059%, above the leading term: 0, equal to it: 0
+  M=1e+05 tol=1e-06 product=1e-01  80 runs, median error 10.87%, largest 26.19%, c tol 0.006806%, above the leading term: 0, equal to it: 0
+  M=1e+03 tol=1e-04 product=1e-01  80 runs, median error 11.41%, largest 23.94%, c tol 0.680588%, above the leading term: 0, equal to it: 0
+  M=1e+04 tol=1e-05 product=1e-01  80 runs, median error 11.31%, largest 26.19%, c tol 0.068059%, above the leading term: 0, equal to it: 0
+  M=1e+05 tol=1e-05 product=1e+00  80 runs, median error 24.21%, largest 50.12%, c tol 0.068059%, above the leading term: 0, equal to it: 32
+  M=1e+06 tol=1e-05 product=1e+01  80 runs, median error 25.07%, largest 50.12%, c tol 0.068059%, above the leading term: 0, equal to it: 32
+('equal': the two numbers differ by at most 0.001 percentage points)
