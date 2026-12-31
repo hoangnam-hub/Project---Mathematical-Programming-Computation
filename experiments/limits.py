@@ -55,10 +55,11 @@ def run(folder, workers):
 
 def show(folder=RECORDED):
     d = read(folder, FILE_B)
-    print("Class B with a strong decision effect, 300 seconds, splitting only:")
+    print("Class B with a strong decision effect, 300 seconds, splitting only, several runs at the same time:")
     print(d.round(4).to_string(index=False))
     u = d[d.status != "optimal"]
     print("Solved %d of %d; gaps of the others %.1f%% to %.1f%%." % ((d.status == "optimal").sum(), len(d), 100 * u.gap.min(), 100 * u.gap.max()))
+    print("Section 4.5 reports the same search with one run at a time, as all times of the paper are measured: command controls, part KB.")
     b = read(folder, FILE_U)
     print(
         "\nBinary uncertainty, 60 seconds: product formulation solved %d of %d, standard formulation with the valid bound %d of %d."

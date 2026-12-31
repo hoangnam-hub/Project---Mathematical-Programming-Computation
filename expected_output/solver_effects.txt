@@ -29,16 +29,30 @@ Errors through the tolerances of the solver (every bound here is valid, so the e
   ours        80                80                0                       -                    0                            -                  0 of 0
 
 The same errors, ordered by the product of M and the integrality tolerance of Gurobi:
-  M       tolerance  product  runs  incorrect value  median / largest error  suboptimal decision  largest extra cost  shown by re-evaluation
-  1e+04   1e-09      1e-05      80                0         0.000% / 0.00%                    0                0.0%                  0 of 0
-  1e+02   1e-05      1e-03      80                0         0.000% / 0.00%                    0                0.0%                  0 of 0
-  1e+03   1e-05      1e-02      80               29         0.000% / 1.16%                    6                0.4%                  5 of 6
-  1e+05   1e-06      1e-01      80               75       10.868% / 26.19%                   55               13.0%                55 of 55
-  1e+03   1e-04      1e-01      80               74       11.405% / 23.94%                   54               13.4%                53 of 54
-  1e+04   1e-05      1e-01      80               76       11.312% / 26.19%                   54               13.0%                54 of 54
-  1e+05   1e-05      1e+00      80               79       24.215% / 50.12%                   75               27.3%                75 of 75
-  1e+06   1e-05      1e+01      80               77       25.070% / 50.12%                   73               27.3%                73 of 73
+  M       tolerance  product  runs  incorrect value  median / largest error  suboptimal decision  largest extra cost  shown by re-evaluation  flagged with an optimal decision
+  1e+04   1e-09      1e-05      80                0         0.000% / 0.00%                    0                0.0%                  0 of 0                           0 of 80
+  1e+02   1e-05      1e-03      80                0         0.000% / 0.00%                    0                0.0%                  0 of 0                           0 of 80
+  1e+03   1e-05      1e-02      80               29         0.000% / 1.16%                    6                0.4%                  5 of 6                          24 of 74
+  1e+05   1e-06      1e-01      80               75       10.868% / 26.19%                   55               13.0%                55 of 55                          20 of 25
+  1e+03   1e-04      1e-01      80               74       11.405% / 23.94%                   54               13.4%                53 of 54                          21 of 26
+  1e+04   1e-05      1e-01      80               76       11.312% / 26.19%                   54               13.0%                54 of 54                          22 of 26
+  1e+05   1e-05      1e+00      80               79       24.215% / 50.12%                   75               27.3%                75 of 75                            4 of 5
+  1e+06   1e-05      1e+01      80               77       25.070% / 50.12%                   73               27.3%                73 of 73                            4 of 7
   All pairs together: a second evaluation of the returned decision exposes 315 of 317 suboptimal results.
+  It also flags 95 of the 323 results with an optimal decision, whose reported value is incorrect as well.
+  Thresholds: a decision is suboptimal if its recomputed cost exceeds the optimal cost by more than 1e-05 (relative);
+  a result is flagged if its reported value differs from its recomputed cost by more than 1e-04 (relative).
+
+The pairs with the product 0.1, compared instance by instance (80 instances). Proposition 2 limits the error of
+every pair by the same number; it does not say that the runs of two pairs agree:
+  first pair             second pair              classification differs   decision differs reported values differ by more than 0.01%
+  M=1e+03, tol=1e-04     M=1e+04, tol=1e-05                           14                 21 40 (largest 17.69% of the optimal cost, at S=0.6, seed 3)
+  M=1e+03, tol=1e-04     M=1e+05, tol=1e-06                           13                 23 40 (largest 17.58% of the optimal cost, at S=0.6, seed 3)
+  M=1e+04, tol=1e-05     M=1e+05, tol=1e-06                            7                 12 30 (largest 17.21% of the optimal cost, at S=0.465, seed 3)
+  Error of the reported value as a share of the leading term of the limit (1 = the limit is reached):
+    M=1e+03, tol=1e-04     quartiles 0.04 / 0.44 / 0.68, largest 0.87
+    M=1e+04, tol=1e-05     quartiles 0.17 / 0.45 / 0.68, largest 0.87
+    M=1e+05, tol=1e-06     quartiles 0.18 / 0.47 / 0.68, largest 0.87
 Class A, 10 instances, median root gap: linear relaxation with M* 3536.7%, after Gurobi's cuts 1353.0%; ours 2.2% (smaller on 10)
    with the proved bound: 214402%, after Gurobi's cuts 114044%; ours is smaller on 10
 Class B, 20 instances, median root gap: linear relaxation with M* 11.5%, after Gurobi's cuts 0.6%; ours 1.2% (smaller on 11)

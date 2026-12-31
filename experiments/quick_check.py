@@ -105,5 +105,20 @@ def main():
     check("Class C (network hardening): BFBC returns the enumerated optimum", r["status"] == "optimal" and near(r["obj"], best), "(%.3f)" % best)
     r = usual_c.solve(pr, 10.0, "highs", 120.0, 1)
     check("Class C: the standard formulation, M = 10, returns the optimum", near(r["val"], best, 1e-5) and near(pr.F(r["y"]), best, 1e-5))
+    # a problem in which the root node of BFBC-S has no tangent point (Online Resource 1): one facility, one site, small variances
+    small = dict(nI=1, nJ=1, K=100, d=np.arange(1.0, 101.0), c=np.array([[1.0]]), C=np.array([10.0]), f=np.array([100.0]), p=225.0, r=150.0)
+    small.update(mubar=np.array([20.0]), sigbar=np.array([1.0]), lam_mu=np.array([[0.5]]), lam_sig=np.array([[0.5]]), S_mu=0.5, S_sig=0.5)
+    r = method_a.solve(method_a.Prob(small))
+    check(
+        "BFBC-S, no tangent point at the root node: the node is split, and both decisions are evaluated",
+        r["status"] == "optimal" and r["inherited"] == 1 and r["nodes"] == 3 and near(r["root_bound"], -4400.0) and near(r["obj"], 111.15862068965544),
+        "(costs 1500 and %.2f)" % r["obj"],
+    )
+    try:
+        method_a.solve(method_a.Prob(dict(small, mubar=np.array([20.5]), sigbar=np.array([0.3]))))  # variance 0.09 at the mean 20.5
+        rejected = False
+    except ValueError:
+        rejected = True
+    check("BFBC-S rejects a problem with a forbidden decision with a clear message", rejected)
     print("   %s (%.0f seconds)" % ("ALL CHECKS PASSED" if not failed else "%d CHECKS FAILED" % len(failed), time.time() - t0))
     return not failed

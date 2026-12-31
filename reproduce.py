@@ -11,7 +11,7 @@
     python reproduce.py table4 table5      several commands, one after the other
 
 Options:  --workers N   number of parallel processes for --run (default: half of the processors); the timing runs (table4,
-                        table5, network, larger, proved_bound, benchmark, solver_effects, extra) always run one after the other
+                        table5, network, larger, proved_bound, benchmark, solver_effects, extra, controls) always run one after the other
           --sample      with --run: only a small part of the instances (minutes instead of hours)
           --latex       also print the rows of a table as LaTeX
 
@@ -38,6 +38,8 @@ TARGETS = {
     "network": "network",
     "larger": "larger",
     "proved_bound": "proved_bound",
+    "paired": "paired",
+    "controls": "controls",
     "benchmark": "benchmark",
     "solver_effects": "solver_effects",
     "extra": "extra",
@@ -45,6 +47,7 @@ TARGETS = {
     "scale_free": "scale_free",
     "figure1": "figure1",
     "figure2": "figure2",
+    "slope": "slope",
     "forbidden": "forbidden",
     "enumeration": "enumeration",
     "theorems": "theorems",

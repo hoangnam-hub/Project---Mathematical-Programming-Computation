@@ -75,6 +75,7 @@ FORBIDDEN = [(I, 20, 100, 3, S) for I in (15, 20) for S in (0.3, 0.6)]
 # (Class A) and the first three (Class B) seeds
 MEASURED_A = [k for k in TIMING_A if k[1] <= 5]
 MEASURED_B = [k for k in TIMING_B if k[3] <= 3]
+SINGLE_THREAD = [k for k in TIMING_B if k[3] <= 2]  # command controls: Gurobi with one thread
 
 # ---- Class B with ambiguity sets of different width (Section 4.3); the seeds without a forbidden decision
 WIDTHS = [0.1, 0.15, 0.2, 0.3, 0.4]
@@ -100,6 +101,7 @@ CERTIFICATES_SMALL = [
 # ---- limits (Section 4.5)
 LIMITS_FORBIDDEN = [(15, 100, 0.8), (15, 100, 0.9), (15, 500, 0.9), (15, 500, 1.0), (20, 100, 0.9), (20, 500, 0.9), (20, 2000, 0.9), (20, 2000, 1.0)]
 LIMITS_FORBIDDEN = [(I, 20, N, 1, S) for I, N, S in LIMITS_FORBIDDEN]
+CONTROL_FORBIDDEN = list(LIMITS_FORBIDDEN)  # command controls: the eight difficult instances of Section 4.5
 _KINDS = [("facility", 15, 10, 2), ("facility", 15, 10, 3), ("facility", 20, 15, 3), ("facility", 20, 20, 3)]
 _KINDS += [("network", 10, 20, 2), ("network", 10, 20, 3), ("network", 15, 30, 3), ("network", 15, 30, 4)]
 _KINDS += [("random", 10, 10, 3), ("random", 15, 15, 4), ("random", 20, 20, 5)]
@@ -151,3 +153,5 @@ def use_sample():
     keep(CERTIFICATES_SMALL, lambda r: r[0] <= 5 and r[3] == 1)
     keep(LIMITS_FORBIDDEN, lambda r: r[0] == 15 and r[2] == 100)
     keep(LIMITS_BINARY, lambda r: r[1] <= 10)
+    keep(SINGLE_THREAD, lambda r: r[0] == 8)
+    keep(CONTROL_FORBIDDEN, lambda r: False)

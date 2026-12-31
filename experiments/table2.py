@@ -1,4 +1,19 @@
-"""Table 2 and the text around it: a fixed bound of 100, on 480 generated instances."""
+"""Table 2 and the text around it: a fixed bound of 100, on 480 generated instances.
+
+AUDIT (file table2_audit.csv). The compiled evaluation bounds the multiplier of the mean and leaves the multiplier of the
+second moment free. The audit shows that this gives the values of the model with both bounds, that the reference values are
+those of the model without a bound, and that the column "largest multiplier" is the smallest bound over all optimal dual
+solutions and all optimal decisions:
+  second_inside, second_outside   largest |multiplier of the second moment| over all decisions and sites in the problems with
+                                  the mean multiplier bounded by 100. A value of at most 100 means that the returned solution
+                                  also satisfies the second bound, so both models have the same value at every decision.
+  free_mean, free_second          largest |multipliers| of the reference problem, which is solved on the interval
+                                  [-1e5, 1e5]. A value inside the interval means that the interval is not active.
+  smallest_bound                  smallest common bound on all four multipliers of a site for which the dual still attains its
+                                  value at the optimal decision (a linear program on the optimal face; largest over the sites,
+                                  smallest over the optimal decisions).
+  optimal_decisions, runner_up    number of decisions within 1e-9 of the optimal cost, and the relative distance of the
+                                  second-best cost."""
 
 import numpy as np
 
@@ -9,8 +24,8 @@ import lists
 from common import RECORDED, compare, num, parallel, print_rows, read, write, ystr
 
 TITLE = "Table 2: a fixed bound of 100"
-RUNTIME = "2 minutes"
-FILE, FILE_MIP = "table2.csv", "table2_mip_check.csv"
+RUNTIME = "4 minutes"
+FILE, FILE_MIP, FILE_AUDIT = "table2.csv", "table2_mip_check.csv", "table2_audit.csv"
 
 
 def one(job):
@@ -36,6 +51,41 @@ def one(job):
     )
 
 
+def audit(job):
+    """see the header"""
+    import class_a_model as kt
+
+    I, seed, S = job
+    inst = ins.class_a(I, seed, S)
+    Y = kt.all_binary(I)
+    mu, S2, _ = kt.moments(inst, Y)
+    ok = kt.nonempty_mask(inst, mu, S2).all(1)
+    Y, mu, S2 = Y[ok], mu[ok], S2[ok]
+    service = kt.service_cost(inst, Y)
+    T = service - inst["r"] * inst["d"]
+    W, D, G = pb.worst(inst["d"], T, mu, S2, -1e5, 1e5)
+    F = Y @ inst["f"] + W.sum(1)
+    order = np.argsort(F, kind="stable")
+    tol = 1e-9 * max(1.0, abs(F[order[0]]))
+    best = order[: int((F <= F[order[0]] + tol).sum())]
+    # on the exact optimal face (rel_tol = 0): a slack in the value would let the bound fall below the smallest valid one
+    face = lambda o: kt.minimal_cap(inst, T[[o]], mu[[o]], S2[[o]], kt.worst_case_dual(inst, T[[o]], mu[[o]], S2[[o]]), rel_tol=0.0)
+    smallest = min(face(o)[0].max() for o in best)
+    return dict(
+        I=I,
+        S=S,
+        seed=seed,
+        decisions=len(F),
+        second_inside=np.abs(pb.worst(inst["d"], T, mu, S2, -100.0, 100.0)[2]).max(),
+        second_outside=np.abs(pb.worst(inst["d"], T, mu, S2, -100.0 - inst["r"], 100.0 - inst["r"])[2]).max(),
+        free_mean=np.abs(D).max(),
+        free_second=np.abs(G).max(),
+        smallest_bound=smallest,
+        optimal_decisions=len(best),
+        runner_up=(F[order[1]] - F[order[0]]) / max(1.0, abs(F[order[0]])),
+    )
+
+
 def mip_check(job):
     """the bounded model as a mixed-integer program (HiGHS), without the enumeration"""
     I, seed, S = job
@@ -49,6 +99,7 @@ def mip_check(job):
 def run(folder, workers):
     write(folder, FILE, parallel(one, lists.TABLE2, workers, "instances"), ["I", "S", "seed"])
     write(folder, FILE_MIP, parallel(mip_check, lists.TABLE2_MIP_CHECK, workers, "mixed-integer programs"), ["I", "S", "seed"])
+    write(folder, FILE_AUDIT, parallel(audit, lists.TABLE2, workers, "instances (audit)"), ["I", "S", "seed"])
 
 
 def flags(d):
@@ -104,9 +155,35 @@ def show(folder=RECORDED):
         "Mixed-integer programs: %d of %d give the same decision and value."
         % (int(((c.y == c.inside_y) & ((c.reported - c.inside_reported).abs() <= 1e-6 * c.inside_reported.abs())).sum()), len(c))
     )
+    show_audit(folder, d)
     return rows
+
+
+def show_audit(folder, d):
+    a = read(folder, FILE_AUDIT).merge(d[["I", "S", "seed", "largest_multiplier"]], on=["I", "S", "seed"])
+    print("\nAudit of these numbers on all %d decisions of the %d instances (see the header of experiments/table2.py):" % (a.decisions.sum(), len(a)))
+    print(
+        "  Bound of 100 on the mean multiplier only: the second-moment multiplier of the solution is at most %.3f (revenue inside)"
+        % a.second_inside.max()
+    )
+    print("    and %.3f (outside). A bound of 100 on it is never active, so the table holds for the model with both bounds." % a.second_outside.max())
+    print(
+        "  Reference without a bound: the mean multiplier is at most %.1f and the second-moment multiplier at most %.3f in absolute"
+        % (a.free_mean.max(), a.free_second.max())
+    )
+    print("    value, inside the search interval [-1e5, 1e5], which is therefore not active.")
+    print(
+        "  Smallest bound over all optimal dual solutions (a linear program on the optimal face): between %.0f and %.0f; it"
+        % (a.smallest_bound.min(), a.smallest_bound.max())
+    )
+    print("    differs from the column 'largest multiplier' of the table by at most %.1e." % (a.smallest_bound - a.largest_multiplier).abs().max())
+    print(
+        "  The optimal decision is unique on %d of the %d instances (second-best cost at least %.1e above, relative)."
+        % ((a.optimal_decisions == 1).sum(), len(a), a.runner_up[a.optimal_decisions == 1].min())
+    )
 
 
 def check_new():
     key = ["I", "S", "seed"]
-    return compare(FILE, key, ["optimal_cost", "largest_multiplier", "inside_reported", "inside_true", "outside_reported", "outside_true"], 1e-5)
+    ok = compare(FILE, key, ["optimal_cost", "largest_multiplier", "inside_reported", "inside_true", "outside_reported", "outside_true"], 1e-5)
+    return compare(FILE_AUDIT, key, ["second_inside", "second_outside", "free_mean", "free_second", "smallest_bound", "optimal_decisions"], 1e-5) and ok

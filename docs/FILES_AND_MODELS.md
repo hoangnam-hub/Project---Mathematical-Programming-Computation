@@ -121,6 +121,7 @@ two). The rounded solution of each node is improved in the same way.
 | `experiments/benchmark.py` | Section 4.4: Class B on benchmark data for facility location from the OR-Library (part OR of timing.py), and the question which formulation is faster, depending on the bound that can be proved in advance (parts BV, C and OR) |
 | `experiments/certificates.py` | Section 4.5, "Checks" |
 | `experiments/common.py` | Helpers shared by the experiments: result files, parallel runs, comparison with the recorded results, table output |
+| `experiments/controls.py` | Controlled comparisons (Online Resource 1): what do the parts of BFBC-S and BFBC contribute |
 | `experiments/detection.py` | Section 4.2, "Detection": can a suboptimal result of the bounded model be recognized by evaluating the returned decision again |
 | `experiments/enumeration.py` | Section 4.5: agreement of both methods with complete enumeration |
 | `experiments/example.py` | The example of the introduction: one instance with five facilities, solved with several bounds and by BFBC-S |
@@ -134,6 +135,7 @@ two). The rounded solution of each node is improved in the same way.
 | `experiments/limits.py` | Section 4.5, "Limits": Class B with several forbidden decisions, and two-stage robust problems with binary uncertainty |
 | `experiments/lists.py` | The instance sets of all experiments, in one place |
 | `experiments/network.py` | Table 5, Class C (network hardening): BFBC against Gurobi on the standard formulation (parts CS and C of timing.py) |
+| `experiments/paired.py` | Section 4.4, instance by instance: BFBC against Gurobi on the standard formulation with the bound that is proved in advance |
 | `experiments/proved_bound.py` | Table 5, column "Proved": Class B, Gurobi on the standard formulation with the smallest bound that we can prove in advance (part BV of timing.py) |
 | `experiments/quick_check.py` | A quick check of the installation: small instances of every kind, each compared with complete enumeration |
 | `experiments/random_problems_1.py` | Random test 1: Theorems 2 to 4 and the remark on constant rules on 150 small random problems in which every decision is allowed |
@@ -143,6 +145,7 @@ two). The rounded solution of each node is improved in the same way.
 | `experiments/random_problems_5.py` | Random test of Proposition 2 (effect of the integrality tolerance), on 300 small problems with all decisions free |
 | `experiments/root_gap.py` | Section 4.3, Figure 2: how strong is the linear relaxation of the standard formulation, as a function of the bound M |
 | `experiments/scale_free.py` | Section 4.4: a comparison that does not depend on the units of the costs, on the 52 instances of Table 5 and of the benchmark data for which a bound can be proved in advance |
+| `experiments/slope.py` | Theorem 1 (ii): the slope with which the standard relaxation falls, computed in advance and measured |
 | `experiments/solver_effects.py` | Section 4.3 with Gurobi: does the predicted threshold appear in its search, and do its cuts repair the relaxation |
 | `experiments/table2.py` | Table 2 and the text around it: a fixed bound of 100, on 480 generated instances |
 | `experiments/table4.py` | Table 4: Class A, BFBC-S against Gurobi with seven treatments of the products (part A of timing.py), and with the revenue outside the worst case and for 12 and 15 facilities (part AX, command extra) |

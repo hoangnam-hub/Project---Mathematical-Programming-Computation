@@ -76,3 +76,66 @@ def test_examples_of_the_remarks():
     for tol in (1e-3, 0.1):  # f = 1, one scenario with cost max(1 - 2 y, 0), a condition 0 <= 1; y within tol of 0
         r = linprog([1, 1, 1], A_ub=[[-2, -1, 0]], b_ub=[-1], bounds=[(0, tol), (0, None), (0, None)])
         assert abs(r.fun - (1 - tol)) < 1e-9
+
+
+def small_class_a(g, I, J, **kw):
+    """a small problem with separate distributions; small variances make nodes without a tangent point frequent"""
+    w = g.uniform(0, 1, (J, I)) * (g.uniform(0, 1, (J, I)) < 0.7)
+    w = w / np.maximum(w.sum(1, keepdims=True), 1e-12) * g.uniform(0.5, 1.0, (J, 1))
+    if kw.get("constant"):
+        w[:] = 0
+    S_mu, S_sig = kw.get("S_mu", 0.5), kw.get("S_sig", 0.5)
+    inst = dict(nI=I, nJ=J, K=100, d=np.arange(1.0, 101.0), c=g.uniform(1, 20, (I, J)), C=g.uniform(5, 20, I), f=g.uniform(50, 400, I))
+    inst.update(mubar=g.uniform(15, 40, J), sigbar=g.uniform(*kw.get("sd", (0.6, 3.0)), J), lam_mu=S_mu * w, lam_sig=S_sig * w, p=225.0, r=150.0, S_mu=S_mu, S_sig=S_sig)
+    return inst
+
+
+def test_bfbc_s_without_a_tangent_point():
+    """Online Resource 1: a node without a tangent point keeps a valid bound and is split; the result is the enumerated optimum.
+    The cases include zero scales of the mean effect and of the variance effect, and constant effects."""
+    import class_a_solver as a
+
+    g = np.random.default_rng(11)
+    kinds = [dict(), dict(S_mu=0.0), dict(S_sig=0.0), dict(S_mu=0.0, S_sig=0.0), dict(constant=True), dict(sd=(0.5, 1.2)), dict(S_mu=0.9, S_sig=0.9, sd=(1.6, 2.5)), dict(S_mu=0.2, S_sig=0.7, sd=(0.9, 1.5))]
+    solved = split = rejected = 0
+    for case in range(160):
+        inst = small_class_a(g, int(g.integers(1, 8)), int(g.integers(1, 6)), **kinds[case % 8])
+        try:
+            best, _ = a.Prob(inst).enum()
+        except ValueError:  # a decision with an empty ambiguity set: outside the domain of BFBC-S, rejected with a message
+            rejected += 1
+            continue
+        r = a.solve(a.Prob(inst), time_limit=60)
+        assert r["status"] == "optimal" and abs(r["obj"] - best) <= 2e-6 * max(1.0, abs(best)) and r["bound"] <= best + 1e-6 * max(1.0, abs(best))
+        solved, split = solved + 1, split + (r["inherited"] > 0)
+    assert solved >= 120 and split >= 40 and rejected >= 1
+
+
+def test_simple_bounds_are_valid():
+    """the weaker bounds of the command controls never exceed the cost of a decision of their node, and their trees end at the optimum"""
+    import class_a_solver as a
+    import class_b_solver as b
+    import instances as ins
+
+    g = np.random.default_rng(5)
+    pr = a.Prob(ins.class_a(8, 1, 0.9))
+    simple = a.SimpleBound(pr)
+    for _ in range(100):
+        lo = (g.uniform(size=8) < 0.3).astype(float)
+        hi = np.maximum(lo, (g.uniform(size=8) < 0.7).astype(float))
+        y = np.where(hi > lo, (g.uniform(size=8) < 0.5).astype(float), lo)
+        assert simple(lo, hi)[0] <= pr.F(y) + 1e-6 * abs(pr.F(y))
+    full, weak = a.solve(a.Prob(ins.class_a(8, 1, 0.9))), a.solve(a.Prob(ins.class_a(8, 1, 0.9)), bound="simple")
+    assert weak["status"] == "optimal" and abs(weak["obj"] - full["obj"]) <= 1e-6 * abs(full["obj"]) and weak["nodes"] > full["nodes"]
+    job = (5, 5, 50, 1, 0.3)
+    best = b.solve(ins.class_b(*job), "highs", 120.0)["obj"]
+    for mode in ("start", "simple"):
+        r = b.solve(ins.class_b(*job), "highs", 120.0, relaxation=mode)
+        assert r["status"] == "optimal" and abs(r["obj"] - best) <= 1e-6 * abs(best)
+
+
+def test_memory_of_a_process_is_reported():
+    import timing
+
+    m = timing.peak_memory()
+    assert m != m or m > 1.0  # megabytes, or nan where the system does not tell

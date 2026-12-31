@@ -1,10 +1,12 @@
 Section 4.2: detection of suboptimal results
-                                    instances   suboptimal reported value differs from true cost
-Class A, M = 100, revenue inside          480          242                                  242
-Class A, M = 100, revenue outside         480           14                                   11
-Class C, M = 0.05                          30           27                                   27
-Class C, M = 0.10                          30           26                                   26
-Class C, M = 0.20                          30           22                                   22
-Class C, M = 0.50                          30            6                                    6
-Class C, M = 1.00                          30            0                                    0
+                                    instances   suboptimal reported value differs from true cost    optimal reported value differs from true cost
+Class A, M = 100, revenue inside          480          242                                  242        238                                  238
+Class A, M = 100, revenue outside         480           14                                   11        466                                  124
+Class C, M = 0.05                          30           27                                   27          3                                    3
+Class C, M = 0.10                          30           26                                   26          4                                    4
+Class C, M = 0.20                          30           22                                   22          8                                    6
+Class C, M = 0.50                          30            6                                    6         24                                    3
+Class C, M = 1.00                          30            0                                    0         30                                    0
 A second evaluation of the returned decision exposes 334 of 337 suboptimal results.
+It also flags 378 of the 773 results with an optimal decision, whose reported value is incorrect as well.
+Threshold of a flag and of a suboptimal decision: a relative difference of more than 1e-6.

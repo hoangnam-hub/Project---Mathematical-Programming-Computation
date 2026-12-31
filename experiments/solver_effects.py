@@ -66,8 +66,8 @@ def products(folder, d):
     best = d[d.method == "valid"].set_index(["S", "seed"]).best
     d = d.join(best.rename("optimum"), on=["S", "seed"])
     print("\nThe same errors, ordered by the product of M and the integrality tolerance of Gurobi:")
-    print("  M       tolerance  product  runs  incorrect value  median / largest error  suboptimal decision  largest extra cost  shown by re-evaluation")
-    total = shown = 0
+    print("  M       tolerance  product  runs  incorrect value  median / largest error  suboptimal decision  largest extra cost  shown by re-evaluation  flagged with an optimal decision")
+    total = shown = right = flagged = 0
     for m, (M, tol) in sorted(((k, v) for k, v in pairs.items() if v), key=lambda t: (t[1][0] * t[1][1], t[1][0])):
         g = d[d.method == m]
         if len(g):
@@ -75,11 +75,47 @@ def products(folder, d):
             sub = g.true_value - g.optimum > timing.COST_TOL * g.optimum.abs()
             seen = sub & ((g.reported - g.true_value).abs() > timing.VALUE_TOL * g.true_value.abs())
             extra = 100 * ((g.true_value - g.optimum) / g.optimum.abs()).max()
+            alarm = ~sub & ((g.reported - g.true_value).abs() > timing.VALUE_TOL * g.true_value.abs())
             total, shown = total + sub.sum(), shown + seen.sum()
-            row = (M, tol, M * tol, len(g), (e > 100 * timing.VALUE_TOL).sum(), "%.3f%% / %.2f%%" % (e.median(), e.max()), sub.sum(), "%.1f%%" % extra, "%d of %d" % (seen.sum(), sub.sum()))
-            print("  %-7.0e %-9.0e  %-7.0e %5d %16d %22s %20d %19s %23s" % row)
+            right, flagged = right + (~sub).sum(), flagged + alarm.sum()
+            row = (M, tol, M * tol, len(g), (e > 100 * timing.VALUE_TOL).sum(), "%.3f%% / %.2f%%" % (e.median(), e.max()), sub.sum(), "%.1f%%" % extra, "%d of %d" % (seen.sum(), sub.sum()), "%d of %d" % (alarm.sum(), (~sub).sum()))
+            print("  %-7.0e %-9.0e  %-7.0e %5d %16d %22s %20d %19s %23s %33s" % row)
     print("  All pairs together: a second evaluation of the returned decision exposes %d of %d suboptimal results." % (shown, total))
+    print("  It also flags %d of the %d results with an optimal decision, whose reported value is incorrect as well." % (flagged, right))
+    print("  Thresholds: a decision is suboptimal if its recomputed cost exceeds the optimal cost by more than %.0e (relative);" % timing.COST_TOL)
+    print("  a result is flagged if its reported value differs from its recomputed cost by more than %.0e (relative)." % timing.VALUE_TOL)
+    paired(d)
 
 
-def check_new():
-    return timing.check_new("TH", "TO")
+def paired(d):
+    """the three pairs with the same product M * tolerance = 0.1, compared instance by instance"""
+    import itertools
+
+    from common import read
+
+    pairs = {"M=1e4": (1e4, 1e-5), **timing.TOLERANCES}
+    names = {m: "M=%.0e, tol=%.0e" % pairs[m] for m in ("M=1e3 tol 1e-4", "M=1e4", "M=1e5 tol 1e-6") if (d.method == m).any()}
+    if len(names) < 2:
+        return
+    t = {m: d[d.method == m].set_index(["S", "seed"]).sort_index() for m in names}
+    sub = lambda g: g.true_value - g.optimum > timing.COST_TOL * g.optimum.abs()  # noqa: E731
+    print("\nThe pairs with the product 0.1, compared instance by instance (%d instances). Proposition 2 limits the error of" % len(next(iter(t.values()))))
+    print("every pair by the same number; it does not say that the runs of two pairs agree:")
+    print("  %-22s %-22s %24s %18s %s" % ("first pair", "second pair", "classification differs", "decision differs", "reported values differ by more than 0.01%"))
+    for a, b in itertools.combinations(names, 2):
+        x, y = t[a], t[b]
+        rel = 100 * (x.reported - y.reported).abs() / x.optimum.abs()
+        k = rel.idxmax()
+        print("  %-22s %-22s %24d %18d %s" % (names[a], names[b], (sub(x) != sub(y)).sum(), (x.y != y.y).sum(), "%d (largest %.2f%% of the optimal cost, at S=%s, seed %d)" % ((rel > 0.01).sum(), rel.max(), k[0], k[1])))
+    try:
+        lim = read(RECORDED, "tolerance.csv")
+    except (OSError, SystemExit):
+        return
+    z = lim[(lim.what == "limit") & (lim["product"] == 0.0)].set_index(["S", "seed"]).value
+    lim = lim[(lim.what == "limit") & (lim["product"] == 0.1)].set_index(["S", "seed"]).value
+    print("  Error of the reported value as a share of the leading term of the limit (1 = the limit is reached):")
+    for m in names:
+        g = t[m]
+        share = ((g.optimum - g.reported) / (z.reindex(g.index) - lim.reindex(g.index))).clip(lower=0)
+        q = share.quantile([0.25, 0.5, 0.75])
+        print("    %-22s quartiles %.2f / %.2f / %.2f, largest %.2f" % (names[m], q[0.25], q[0.5], q[0.75], share.max()))

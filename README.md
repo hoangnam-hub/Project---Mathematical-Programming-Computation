@@ -49,14 +49,14 @@ last line must be `ALL FINDINGS CONFIRMED`. This is its output, shortened:
        [ok] the root gap changes its behaviour between S = 0.4615 and S = 0.4616
        [ok] so does the size of the search tree
     3. Without a bound the relaxation stays strong (Section 4.4)
-       The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.0 s
-       Class A, 8 facilities, BFBC-S: 19 nodes, 0.07 s (Gurobi with M = 10^6 needs 2^9 - 1 = 511 nodes, Table 4)
+       The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.8 s
+       Class A, 8 facilities, BFBC-S: 19 nodes, 0.09 s (Gurobi with M = 10^6 needs 2^9 - 1 = 511 nodes, Table 4)
        [ok] root gap below 1% where the standard relaxation has 320,701%
        [ok] the optimum of all 256 plans, in 19 nodes
     4. The optimum can be verified without any solver, in integer arithmetic (Section 4.5)
        certificate_I30_N500_S0.3_seed1.json: 30 facilities, 500 scenarios, proved relative gap 5.5e-12
        [ok] certificate accepted; 6 more in the folder certificates/
-    ALL FINDINGS CONFIRMED (27 seconds)
+    ALL FINDINGS CONFIRMED (31 seconds)
 
 **Step 4 (optional).** Two more quick checks:
 
@@ -85,20 +85,23 @@ The table follows the order of the paper.
 | Figure 1 | `figure1` | the example, and incorrect results against the bound M | 3 minutes |  |
 | Section 1, Figure 1(a) | `example` | the example of the introduction, with an open-source solver | 20 seconds |  |
 | Table 1, Section 4.1 | `instances` | draws the instance files again and compares | 10 seconds |  |
-| Table 2 | `table2` | the whole table: a fixed bound of 100 on 480 instances | 2 minutes |  |
-| Section 4.2 | `detection` | a second evaluation exposes 334 of 337 suboptimal results | 10 minutes |  |
+| Table 2 | `table2` | the whole table: a fixed bound of 100 on 480 instances; below it, the audit of these numbers (both bounds, all optimal dual solutions) | 2 minutes |  |
+| Section 4.2; Online Resource 1, Table S2 | `detection` | a second evaluation flags 334 of 337 suboptimal results, and 378 of the 773 results with an optimal decision | 10 minutes |  |
 | Sections 4.2 and 4.5 | `hardening` | Class C: effect of a bound, and agreement with enumeration | 8 minutes |  |
 | Sections 4.2 and 4.3 | `solver_effects` | Gurobi: errors for eight pairs of M and tolerance, the predicted threshold in its search, and its root bound after cuts | 30 minutes | yes |
 | Table 3 | `table3` | the whole table: errors of Gurobi for eight pairs of M and tolerance, with the limit of Proposition 2; below it, HiGHS and SCIP. With `--run`, the limit is computed again; the runs of Gurobi are computed again by `solver_effects` | 10 minutes; 60 with HiGHS and SCIP |  |
 | Figure 2 | `figure2` | loss of the linear relaxation against M, and the predicted threshold | 1 hour |  |
+| Section 4.3; Online Resource 1, Table S1 | `slope` | the slope of Theorem 1, computed in advance by a linear program without M, against the measured fall of the relaxation | 1 minute |  |
 | Section 4.3 | `width` | Class B with ambiguity sets of different width: common members, proved bounds and root gaps | 10 minutes |  |
 | Section 4.3 | `valid_bounds` | bounds that can be proved in advance, against the largest multipliers | 3 minutes |  |
 | Table 4 | `table4` | the whole table: Class A, BFBC-S against Gurobi | 20 minutes | yes |
 | Table 4 (12 and 15 facilities), Sections 4.3 and 4.4 | `extra` | the runs behind the right part of Table 4; Class B with sets of different width; time to compute a proved bound | 7 hours | yes |
 | Table 5 | `table5` | the whole table: BFBC against Gurobi on Classes B and C; below it, Class B with all bounds. With `--run`, Class B is computed again; the column "Proved" and the rows of Class C by the next two commands | 10 hours | yes |
 | Table 5, column "Proved" | `proved_bound` | the runs behind this column: Gurobi with the smallest bound that can be proved in advance | 70 minutes | yes |
+| Section 4.4; Online Resource 1 | `paired` | BFBC and Gurobi with the proved bound, instance by instance: who solved what, ratios of the times, gaps of the stopped runs, time with the bound | seconds (reads the timing runs) |  |
 | Table 5, rows of Class C | `network` | the runs behind these rows, and all methods on 30 small instances | 4.5 hours | yes |
 | Section 4.4, benchmark data | `benchmark` | BFBC against Gurobi on data of the OR-Library | 6 hours | yes |
+| Sections 4.4 and 4.5; Online Resource 1, Tables S3 and S4 | `controls` | BFBC-S and BFBC against simpler bounds in the same tree; the eight difficult instances; Gurobi with one thread; the inequalities of Basciftci et al. | 6 hours | part G1 |
 | Section 4.4, larger instances | `larger` | our methods on larger instances | 75 minutes |  |
 | Section 4.4, summary | `scale_free` | root gaps with the proved bounds, which do not depend on the units; shares of the time of BFBC | 15 minutes |  |
 | Section 4.5 | `enumeration` | agreement of both methods with complete enumeration | 25 minutes |  |
@@ -107,7 +110,7 @@ The table follows the order of the paper.
 | Section 4.5, Limits | `limits` | several forbidden decisions; two-stage problems with binary uncertainty (not in the paper) | 25 minutes |  |
 | Section 2.3 | `forbidden` | the standard formulation may return a forbidden decision | 2 hours | yes |
 
-(\*) Two processes on two cores; the runs that need Gurobi, and `larger`: one after the other on the laptop described in Section 7.
+(\*) Two processes on two cores; the runs that need Gurobi, and `larger`: one after the other on the laptop described in Section 8.
 
 **Where every number comes from.** [docs/CLAIMS.md](docs/CLAIMS.md) lists every number of the abstract and of the main statements of
 the paper, with the command and the line of output that shows it.
@@ -118,7 +121,7 @@ the paper, with the command and the line of output that shows it.
 |---|---|---|---|
 | Quick | 2 minutes | `python reproduce.py tour check` | no |
 | All results that do not depend on the machine | about 3 hours | `python reproduce.py example table2 table3 detection figure1 figure2 width scale_free hardening valid_bounds theorems certificates enumeration limits --run` | no |
-| All timing results | about 30 hours | `python reproduce.py table4 table5 proved_bound network benchmark larger solver_effects extra --run` | yes |
+| All timing results | about 36 hours | `python reproduce.py table4 table5 proved_bound network benchmark larger solver_effects extra controls --run` | yes |
 
 **What should agree.** Costs, decisions, root bounds, and counts of correct and incorrect results do not depend on the speed of the
 machine and should agree. Times differ. Node counts of HiGHS and Gurobi can differ between versions; `requirements.txt` lists the versions
@@ -137,7 +140,8 @@ multipliers. The paper does three things, and this repository lets you check eac
    that is too large does so as well: with M = 10^4, Gurobi reports a suboptimal decision as optimal in 54 of 80 runs. And without a stated
    bound, Gurobi explores the complete enumeration tree on all 46 facility location instances with 8 or 12 facilities.
 2. **Predict** both effects before the run. Theorem 1 gives the threshold from which on a valid bound weakens the relaxation, and the
-   experiments confirm it to four digits. On 60 problems of one instance class, the root gap with a proved bound is below 20% if all
+   experiments confirm it to four digits. It also gives the slope of this loss by a linear program without M, which agrees with the
+   measured slope to eight digits (command `slope`). On 60 problems of one instance class, the root gap with a proved bound is below 20% if all
    decisions have a common distribution and above 400% otherwise. Proposition 2 gives a limit for the error that a large bound can cause through the tolerance of
    the solver. Its leading term depends only on the product of M and the tolerance; the other term, c tol, is at most 0.7% of the cost in our runs.
 3. **Remove** the bound: a bound-free reformulation and two exact methods without any M. **BFBC** (bound-free branch-and-cut) is for one
@@ -198,7 +202,27 @@ paper) and `solvers/class_a_solver.py` (**BFBC-S**, separate distributions, Sect
 - SCIP (`pip install pyscipopt`) is optional; only one line of `table3` uses it.
 - Gurobi with a full (for example academic) licence is needed only for the rows marked "yes" above: `pip install gurobipy==13.0.2`.
 
-## 7. Machine of the Recorded Results
+## 7. What Is New in Version 1.0.2
+
+No recorded result of version 1.0.1 has changed. The changes are:
+
+- **BFBC-S** (`solvers/class_a_solver.py`): a node at which no tangent point keeps both lowered targets attainable now keeps a valid
+  bound and is split, as the paper states; before, the program stopped there. Inputs outside the domain of the method are rejected with a
+  message that names the reason. `python reproduce.py check` shows both on a small example, and `tests/test_all.py` compares 160 small
+  problems with complete enumeration. On all instances of the paper, the results, nodes and bounds are the same as before.
+- **`table2`** also prints an audit of its numbers: both bounds, the search interval of the reference, the smallest bound over all
+  optimal dual solutions, and ties.
+- **`detection`** and **`solver_effects`** count the flagged results among the optimal decisions as well, state their thresholds, and
+  compare the three pairs with the same product instance by instance.
+- New commands: **`slope`** (the slope of Theorem 1, predicted and measured), **`paired`** (BFBC and Gurobi instance by instance) and
+  **`controls`** (simpler bounds in the same search tree, Gurobi with one thread, and the inequalities of Basciftci et al.).
+- **`controls`** in short: with a bound that does not interpolate, BFBC-S needs 15 to 233 times as many nodes; without the multiplied
+  constraints, BFBC is close to complete enumeration, which is faster with 8 facilities and solves no instance with 20; with one thread,
+  Gurobi solves 14 of 16 instances, all more slowly than BFBC. Its 240 runs were made one at a time on the laptop of Section 8.
+- **`limits`**: its eight runs on the difficult instances of Section 4.5 were made several at a time (two solved). The paper now reports
+  the single runs of `controls` (four solved, with the same numbers of nodes on the two solved in both series).
+
+## 8. Machine of the Recorded Results
 
 All timing results (Tables 3 to 5, the comparisons of Section 4.4, and the runs of Gurobi for Section 4.3): one laptop with an Intel Core
 i5-13450HX processor (16 logical cores) and 16 GB of memory, on mains power, Windows 11, Python 3.14.6, NumPy 2.4.6, SciPy 1.18.0,

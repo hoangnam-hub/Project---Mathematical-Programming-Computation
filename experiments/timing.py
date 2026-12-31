@@ -599,8 +599,145 @@ def part_as(s, runs=lists.LARGE_A, limit=300.0, enumerate_to=20):
             s.job("AS", "enumeration", "", I, 2 * I, 100, S, seed, NAN, 1, 2, lambda: enumeration_a(inst))
 
 
+# ------------------------------------------------------------------------------------------- controlled comparisons
+CONTROL_LIMIT, CONTROL_TIMES = 300.0, (10.0, 60.0)  # time limit, and the times at which the lower bound is recorded
+A_CONTROLS = {"ours": "interpolation", "ours simple": "simple"}
+B_CONTROLS = {"ours": "full", "ours start": "start", "ours simple": "simple"}
+
+
+def peak_memory():
+    """largest memory that this process has used so far, in megabytes (nan if the system does not tell)"""
+    try:
+        if os.name == "nt":
+            from ctypes import wintypes
+
+            class Counters(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
+                    (name, ctypes.c_size_t)
+                    for name in ("PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")
+                ]
+
+            c = Counters()
+            c.cb = ctypes.sizeof(Counters)
+            kernel, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+            kernel.GetCurrentProcess.restype = wintypes.HANDLE
+            psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+            psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+            return c.PeakWorkingSetSize / 2.0**20 if psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(c), c.cb) else NAN
+        import resource
+
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2.0**20 if sys.platform == "darwin" else 1024.0)
+    except Exception:
+        return NAN
+
+
+def progress(trace, final):
+    """the lower bound at the times CONTROL_TIMES (a run that had ended keeps its final bound), for the column note"""
+    out = []
+    for t in CONTROL_TIMES:
+        seen = [b for sec, b in trace if sec <= t]
+        ended = not trace or t >= trace[-1][0]
+        out.append("lb%d=%.6f" % (t, final if ended else (seen[-1] if seen else -np.inf)))
+    return " ".join(out)
+
+
+def control_a(job, bound, limit):
+    inst, trace = ins.class_a(*job), []
+    r = method_a.solve(method_a.Prob(inst), time_limit=limit, bound=bound, trace=trace)
+    y = np.round(r["y"])
+    return dict(
+        status=r["status"],
+        seconds=r["seconds"],
+        reported=r["obj"],
+        bound=r["bound"],
+        gap=gap(r["obj"], r["bound"]),
+        nodes=r["nodes"],
+        lps=r["lps"],
+        root_gap=gap(r["obj"], r["root_bound"]),
+        true_value=usual_a.true_value(inst, "in", y),
+        y=ystr(y),
+        note=progress(trace, r["bound"]),
+    )
+
+
+def control_b(job, relaxation, limit):
+    pr, trace = ins.class_b(*job), []
+    pr.cache = {}
+    q = method_b.solve(pr, "highs", limit, relaxation=relaxation, trace=trace)
+    obj = NAN if q["y"] is None else q["obj"]
+    value, note = true_b(pr, q["y"])
+    return dict(
+        status=q["status"],
+        seconds=q["seconds"],
+        reported=obj,
+        bound=q["bound"],
+        gap=gap(obj, q["bound"]),
+        nodes=q["nodes"],
+        lps=q["lps"],
+        lp_seconds=q["t_lp"],
+        sep_seconds=q["t_sep"],
+        root_gap=gap(obj, q["root"]),
+        root_seconds=q["root_s"],
+        peak_rows=q["peak"],
+        generated=q["generated"],
+        true_value=value,
+        y=ystr(q["y"]),
+        note=(progress(trace, q["bound"]) + " " + note).strip(),
+    )
+
+
+def measured(function, args):
+    """one run in its own process, so that the memory is that of this run"""
+    full_speed()
+    row = globals()[function](*args)
+    row["note"] = "%s mem=%.0f" % (row["note"], peak_memory())
+    return row
+
+
+def fresh(function, *args):
+    import multiprocessing
+
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        return pool.apply(measured, (function, args))
+
+
+def part_ka(s, limit=CONTROL_LIMIT):
+    """Class A: BFBC-S, and the same tree with the simpler bound"""
+    for I, seed, S in lists.TIMING_A + lists.EXTRA_A:
+        if s.has(("KA", I, 100, round(S, 4), seed), list(A_CONTROLS)):
+            continue
+        for pos, m in enumerate(order(list(A_CONTROLS), [8, I, int(round(100 * S)), seed]), 1):
+            s.job("KA", m, "highs", I, 2 * I, 100, S, seed, limit, 1, pos, lambda: fresh("control_a", (I, seed, S), A_CONTROLS[m], limit))
+
+
+def part_kb(s, limit=CONTROL_LIMIT):
+    """Class B: BFBC, the multiplied relaxation with its starting constraints only, and the bound of problem (24) alone"""
+    for I, J, N, seed, S in lists.TIMING_B + lists.CONTROL_FORBIDDEN:
+        if s.has(("KB", I, N, round(S, 4), seed), list(B_CONTROLS)):
+            continue
+        for pos, m in enumerate(order(list(B_CONTROLS), [9, I, N, int(round(100 * S)), seed]), 1):
+            s.job("KB", m, "highs", I, J, N, S, seed, limit, 1, pos, lambda: fresh("control_b", (I, J, N, seed, S), B_CONTROLS[m], limit))
+
+
+def part_g1(s, limit=600.0):
+    """Class B: Gurobi with the proved bound and ONE thread, next to BFBC, on the instances with the seeds 1 and 2"""
+    for I, J, N, seed, S in lists.SINGLE_THREAD:
+        inst, methods = ("G1", I, N, round(S, 4), seed), ["ours", "valid 1 thread"]
+        if s.has(inst, methods):
+            continue
+        pr = ins.class_b(I, J, N, seed, S)
+        M = valid.by_rule(pr, valid.known_decision(pr)[0])[0]
+        if not M < math.inf:
+            continue
+        for pos, m in enumerate(order(methods, [10, I, N, int(round(100 * S)), seed]), 1):
+            if m == "ours":
+                s.job("G1", m, "highs", I, J, N, S, seed, limit, 1, pos, lambda: ours_b(pr, limit))
+            else:
+                s.job("G1", m, s.solver, I, J, N, S, seed, limit, 1, pos, lambda: with_bound(usual_form_b(pr, M, False, s.solver, limit, 1), M))
+
+
 PARTS = {"A": part_a, "B": part_b, "AS": part_as, "BS": part_bs, "BV": part_bv, "C": part_c, "CS": part_cs, "TH": part_th, "TO": part_to, "OR": part_or, "RC": part_rc}
-PARTS.update({"BT": part_bt, "W": part_w, "AX": part_ax})
+PARTS.update({"BT": part_bt, "W": part_w, "AX": part_ax, "KA": part_ka, "KB": part_kb, "G1": part_g1})
 
 
 def gurobi_ready():
@@ -621,7 +758,7 @@ def gurobi_ready():
 
 def run(folder, parts):
     solver = "gurobi"
-    if set(parts) & {"A", "B", "BV", "C", "CS", "TH", "TO", "RC", "OR", "W", "AX"}:
+    if set(parts) & {"A", "B", "BV", "C", "CS", "TH", "TO", "RC", "OR", "W", "AX", "G1"}:
         why = gurobi_ready()
         if why:
             solver = "highs"

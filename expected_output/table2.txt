@@ -13,3 +13,12 @@ Largest share of forbidden decisions in an instance: 3.1%.
 Example of the introduction (5 facilities, S=0.9, seed 1): reported -2353, true optimum -20082.
 The returned set costs -17205, a loss of 14%; the loss is larger on 42 of the 242 instances with a suboptimal set.
 Mixed-integer programs: 4 of 4 give the same decision and value.
+
+Audit of these numbers on all 161160 decisions of the 480 instances (see the header of experiments/table2.py):
+  Bound of 100 on the mean multiplier only: the second-moment multiplier of the solution is at most 2.315 (revenue inside)
+    and 3.968 (outside). A bound of 100 on it is never active, so the table holds for the model with both bounds.
+  Reference without a bound: the mean multiplier is at most 1545.9 and the second-moment multiplier at most 14.603 in absolute
+    value, inside the search interval [-1e5, 1e5], which is therefore not active.
+  Smallest bound over all optimal dual solutions (a linear program on the optimal face): between 146 and 1173; it
+    differs from the column 'largest multiplier' of the table by at most 5.9e-08.
+  The optimal decision is unique on 480 of the 480 instances (second-best cost at least 1.1e-05 above, relative).

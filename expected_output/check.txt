@@ -11,4 +11,6 @@ Quick check of the installation
    Class B with a forbidden decision: the standard formulation, M = 10, returns the optimum   ok (4 s)
    Class C (network hardening): BFBC returns the enumerated optimum                           ok (1831.167)
    Class C: the standard formulation, M = 10, returns the optimum                             ok 
+   BFBC-S, no tangent point at the root node: the node is split, and both decisions are evaluated ok (costs 1500 and 111.16)
+   BFBC-S rejects a problem with a forbidden decision with a clear message                    ok 
    ALL CHECKS PASSED (19 seconds)

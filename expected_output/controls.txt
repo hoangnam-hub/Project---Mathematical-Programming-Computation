@@ -1,0 +1,65 @@
+Controlled comparisons: simpler bounds in the same tree, and Gurobi with one thread
+Inequalities of Basciftci, Ahmed and Shen (Proposition 3) on the 32 instances of part KA (1932 inequalities):
+  smallest value of a left-hand side over the whole relaxation: 718 (positive: the relaxation implies all of them)
+  largest change of the root relaxation when they are added: 1.9e-14 (relative)
+
+Part KA, Class A: BFBC-S and the same tree with the simpler bound (time limit 300 s; medians; time: shifted geometric mean)
+  instances                            bound           solved    nodes      LPs    memory      time  gap at 10 s  gap at 60 s    final gap
+  I = 8                                BFBC-S        20 of 20       19       44    135 MB     0.1 s        0.00%        0.00%        0.00%
+                                       simple        20 of 20      326      216    135 MB     0.2 s        0.00%        0.00%        0.00%
+  I = 12                               BFBC-S          6 of 6       31       90    137 MB     0.6 s        0.00%        0.00%        0.00%
+                                       simple          6 of 6     2177     1835    136 MB     2.9 s        0.00%        0.00%        0.00%
+  I = 15                               BFBC-S          6 of 6       45      190    138 MB     1.2 s        0.00%        0.00%        0.00%
+                                       simple          6 of 6     9094     8274    139 MB    12.7 s        2.95%        0.00%        0.00%
+  all                                  BFBC-S        32 of 32       25       60    136 MB     0.4 s        0.00%        0.00%        0.00%
+                                       simple        32 of 32      440      248    135 MB     2.4 s        0.00%        0.00%        0.00%
+  solved by both: 32; nodes with the simple bound / nodes of BFBC-S: median 25, 6 to 466; ratio of the times: median 2.7, 0.9 to 20
+  medians by size: nodes simple / BFBC-S: I = 8: 15.3, I = 12: 56.6, I = 15: 233.0; times simple / BFBC-S: I = 8: 2.2, I = 12: 4.7, I = 15: 10.7; the simple bound is faster on 1 of 32
+  BFBC-S median nodes, LPs, seconds, root gap by size: I = 8: 19, 44, 0.09, 2.11%; I = 12: 31, 90, 0.38, 1.08%; I = 15: 45, 190, 1.11, 0.87%; root gap 0.21% to 6.99%
+  simple median nodes, LPs, seconds, root gap by size: I = 8: 326, 216, 0.23, 80.00%; I = 12: 2177, 1835, 2.72, 38.02%; I = 15: 9094, 8274, 13.91, 31.10%; root gap 17.62% to 314.94%
+
+Part KB, Class B: BFBC and two weaker bounds in the same tree (time limit 300 s; medians; time: shifted geometric mean)
+  instances                            bound           solved    nodes      LPs  peak rows    memory      time  gap at 10 s  gap at 60 s    final gap
+  every decision allowed, I = 8        full          10 of 10        7       28       2128    160 MB     3.9 s        0.00%        0.00%        0.00%
+                                       start         10 of 10       89       72       1200    149 MB     6.9 s        0.00%        0.00%        0.00%
+                                       problem (24)  10 of 10      488      253         81    142 MB     2.0 s        0.00%        0.00%        0.00%
+  every decision allowed, I = 12       full          10 of 10        7       37       3638    180 MB     9.7 s        0.00%        0.00%        0.00%
+                                       start         10 of 10      285      253       1600    156 MB    23.7 s        2.51%        0.00%        0.00%
+                                       problem (24)  10 of 10     7583     4028         81    146 MB    25.6 s       25.99%        0.00%        0.00%
+  every decision allowed, I = 15       full            8 of 8       13       74       4208    194 MB    27.0 s        0.56%        0.00%        0.00%
+                                       start           6 of 8     1522     1321       1600    158 MB   124.8 s        5.16%        1.46%        0.00%
+                                       problem (24)    8 of 8    61636    32122         81    209 MB   207.0 s       34.97%       24.32%        0.00%
+  every decision allowed, I = 20       full            6 of 6       14       76       5130    211 MB    49.5 s           --        0.07%        0.00%
+                                       start           1 of 6     2352     2178       2000    166 MB   298.6 s        4.95%        3.07%        1.29%
+                                       problem (24)    0 of 6    80379    75670         81    306 MB   300.0 s       30.53%       24.74%       19.19%
+  every decision allowed, all          full          34 of 34        7       34       3638    182 MB    15.0 s        0.00%        0.00%        0.00%
+                                       start         27 of 34      360      311       1600    156 MB    46.3 s        2.56%        0.00%        0.00%
+                                       problem (24)  28 of 34     7865     4065         81    148 MB    47.9 s       27.34%        0.00%        0.00%
+  Table 5, a forbidden decision        full            5 of 6       22      140       5069    244 MB    97.2 s           --        0.31%        0.00%
+                                       start           1 of 6      930      851       2400    207 MB   287.2 s           --        2.90%        0.75%
+                                       problem (24)    2 of 6    75216    72481         81    326 MB   251.7 s       31.70%       21.67%       13.15%
+  the difficult instances of Sect. 4.5 full            4 of 8      158       68      20202    450 MB   185.3 s       47.08%       40.44%        8.68%
+                                       start           1 of 8      244       69      21614    452 MB   285.0 s       47.08%       39.03%       11.32%
+                                       problem (24)    2 of 8    21654    18293         81    218 MB   271.3 s       38.99%       32.54%       24.06%
+  every decision allowed, medians by size: nodes start / full: I = 8: 12, I = 12: 39, I = 15: 174, I = 20: 192; nodes (24) / full: I = 8: 70, I = 12: 1124, I = 15: 4837, I = 20: 6536
+  every decision allowed: start is faster than full on 0 of 34 (smallest ratio of the times 1.36); (24) is faster than full on 10 (I = 8: 10 of 10, I = 12: 0 of 10, I = 15: 0 of 8, I = 20: 0 of 6)
+  the difficult instances one by one (seconds and nodes; * = stopped by the limit):
+    I = 15, N =  100, S = 0.8   full    300 s*    220 nodes   start    300 s*    204 nodes   (24)    207 s   62665 nodes
+    I = 15, N =  100, S = 0.9   full    300 s*    284 nodes   start    300 s*    284 nodes   (24)    193 s   58877 nodes
+    I = 15, N =  500, S = 0.9   full     58 s      39 nodes   start    198 s     909 nodes   (24)    300 s*  21643 nodes
+    I = 15, N =  500, S = 1.0   full    300 s*    178 nodes   start    300 s*    178 nodes   (24)    300 s*  21665 nodes
+    I = 20, N =  100, S = 0.9   full    300 s*    318 nodes   start    300 s*    318 nodes   (24)    300 s*  82771 nodes
+    I = 20, N =  500, S = 0.9   full    265 s     139 nodes   start    300 s*     95 nodes   (24)    300 s*  20545 nodes
+    I = 20, N = 2000, S = 0.9   full     60 s      13 nodes   start    300 s*   1358 nodes   (24)    300 s*   5183 nodes
+    I = 20, N = 2000, S = 1.0   full    165 s      63 nodes   start    300 s*    151 nodes   (24)    300 s*   5043 nodes
+  full and start process the same nodes, with the same bounds after 60 seconds, on 3 of the 4 that full does not solve (284, 178, 318 nodes)
+  earlier series of these runs, several at a time (command limits): solved 2 of 8, here 4; solved in both: 2, nodes then and now 39 and 39, 13 and 13, seconds 92 and 58, 98 and 60
+  the difficult instances: an affine rule on the whole root node on 1 of 8; "open nothing" forbidden on 0, "open everything" on 7
+  (the extra inequality of Proposition 4, sum of y >= 1, needs "open nothing" to be forbidden: it is not used on any of them)
+
+Part G1, Class B: Gurobi with the proved bound and one thread, next to BFBC (one thread), 16 instances, time limit 600 s
+  solved: BFBC 16, Gurobi 14, both 14; BFBC faster on 14 of these; time of Gurobi / time of BFBC: quartiles 5.88 / 8.42 / 15.74, range 3.59 to 21.1
+  against the runs with four threads (part BV): solved 14 with one thread and 14 with four; time with one thread / time with four: median 2.33, range 1.84 to 4.0
+  the same instances in part BV (Gurobi with four threads): time of Gurobi / time of BFBC: quartiles 2.79 / 3.77 / 5.09
+  not solved with one thread: I = 20, S = 0.6, seed 1; I = 20, S = 0.6, seed 2; cost of the returned decision above the optimum: 1.47%, 5.93%; time of BFBC there: 113 s, 76 s
+  shifted geometric mean of the time: BFBC 14.2 s, Gurobi with one thread 103.7 s

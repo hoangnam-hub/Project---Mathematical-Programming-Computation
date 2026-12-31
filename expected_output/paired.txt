@@ -1,0 +1,27 @@
+Section 4.4: BFBC and Gurobi with the proved bound, instance by instance
+
+Class B, proved bound (Table 5, column 'Proved'): 34 instances, time limit 600 s
+  solved by both 31, only by BFBC 3, only by Gurobi 0, by none 0
+  solved by both: BFBC faster on 29; time of Gurobi / time of BFBC: quartiles 1.64 / 2.65 / 3.77, range 0.68 to 7.5
+  with the time to compute the bound (0.7 to 7.3 s): BFBC faster on 30; median ratio 2.76
+  Gurobi stopped by the time limit on 3: primal gap 0.14% to 1.28%, dual gap 339.5% to 2929.7%; time of the other method on these: 117 s, 77 s, 75 s
+  shifted geometric mean of the times (shift 10 s; a stopped run counts with the limit): BFBC 15.3 s, Gurobi 39.9 s
+
+Class B, M = 10, which is valid but not known in advance (Table 5, column 'M=10'): 40 instances, time limit 600 s
+  solved by both 40, only by BFBC 0, only by Gurobi 0, by none 0
+  solved by both: BFBC faster on 30; time of Gurobi / time of BFBC: quartiles 0.99 / 1.31 / 2.05, range 0.49 to 6.5
+  shifted geometric mean of the times (shift 10 s; a stopped run counts with the limit): BFBC 21.6 s, Gurobi 28.8 s
+
+Class C, proved bound (Table 5, rows of Class C): 12 instances, time limit 600 s
+  solved by both 11, only by BFBC 0, only by Gurobi 1, by none 0
+  solved by both: BFBC faster on 0; time of Gurobi / time of BFBC: quartiles 0.01 / 0.03 / 0.05, range 0.01 to 0.1
+  BFBC stopped by the time limit on 1: primal gap 0.00% to 0.00%, dual gap 2.2% to 2.2%; time of the other method on these: 5 s
+  shifted geometric mean of the times (shift 10 s; a stopped run counts with the limit): BFBC 44.0 s, Gurobi 1.4 s
+
+Benchmark data, proved bound: 6 instances, time limit 1800 s
+  solved by both 0, only by BFBC 0, only by Gurobi 5, by none 1
+  Gurobi stopped by the time limit on 1: primal gap 0.15% to 0.15%, dual gap 5.7% to 5.7%; time of the other method on these: not solved
+  BFBC stopped by the time limit on 6: primal gap 0.00% to 0.37%, dual gap 0.4% to 18.3%; time of the other method on these: 159 s, 147 s, 543 s, 302 s, not solved, 1040 s
+  shifted geometric mean of the times (shift 10 s; a stopped run counts with the limit): BFBC 1800.0 s, Gurobi 443.8 s
+
+BFBC is faster where a small bound cannot be proved (Class B), and Gurobi where one can (Class C and the benchmark data).

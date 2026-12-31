@@ -22,6 +22,13 @@ p(y) lies in the ambiguity set on the whole box. If the full box has no rule, th
 NAMES IN solve(): feature f = 0 (the constant 1), 1..I (y_i), I+1..2I (1-y_i), 2I+1 (s(y)); a pool entry is a feature pf, a
 scenario pw and a tangent (pa, pg); inlp marks the entries in the linear program, order their rows; H = 1000 scales costs.
 
+WEAKER VARIANTS FOR COMPARISON (solve(..., relaxation=...); command controls). The heuristics, the tree and the branching rule
+stay the same; only the lower bound of a node changes:
+  "full"    the method of the paper: the multiplied constraints are separated at every node (default);
+  "start"   the multiplied relaxation with its starting constraints only (those that keep it bounded): no separation;
+  "simple"  the bound (c) of the list above alone, which is problem (24) of the paper: no multiplied constraints at all.
+The paper uses "full" only. The other two show what the separation and the multiplied constraints contribute.
+
 solve(problem, "highs", time_limit)  returns status, obj, y, bound, nodes, lps, times and counters.
 The linear programs are solved by HiGHS with one thread. solver="gurobi" is an untuned alternative that the paper does not use.
 """
@@ -362,8 +369,13 @@ class Allowed:
             else s.pr.U.T @ np.maximum(-np.array(s.a.getSolution().row_dual)[1:], 0)
         )
 
-    def bound(s, lo, hi):
-        """INF if no y in the box is allowed (fractional y included); otherwise the bound (c) of the header"""
+    def bound(s, lo, hi, with_y=False):
+        """INF if no y in the box is allowed (fractional y included); otherwise the bound (c) of the header.
+        with_y: also returns the y of the solution"""
+        if with_y:
+            v = s.bound(lo, hi)
+            y = np.clip(np.array(s.b.getSolution().col_value)[s.N :], lo, hi) if -INF < v < INF else (lo + hi) / 2
+            return v, y
         h = s.b
         N = s.N
         k = tuple(hi)
@@ -392,9 +404,13 @@ def solve(
     log=False,
     cert=None,
     use_cut=True,
+    relaxation="full",
+    trace=None,
 ):
     # cert: pass an empty dict to record, for every discarded node, the multipliers that prove its bound (HiGHS only)
+    # trace: pass an empty list to record (seconds, lower bound) whenever a node is taken from the list
     """branch and cut; see the header for the formulation and the names"""
+    assert relaxation in ("full", "start", "simple")
     T = time.time()
     left = lambda: tl - (time.time() - T)
     I, N = pr.I, pr.N
@@ -444,7 +460,7 @@ def solve(
     z0, z1 = np.zeros(I), np.ones(I)
     R = RuleCG(pr, z0, z1)
     full = R.feasible()
-    AL = None if full else Allowed(pr)
+    AL = Allowed(pr) if (not full or relaxation == "simple") else None
     cutc = None
     if not full and use_cut and cert is None and AL.why_not(z0) is not None:  # "open nothing" is forbidden
         R2 = RuleCut(pr, z0, z1, np.ones(I), 1.0)
@@ -711,6 +727,8 @@ def solve(
             age[order] = np.where(tight, 0, age[order] + 1)
             if val >= best or left() <= 0 or (len(hist) > 5 and hist[-1] - hist[-5] < 3e-5 * abs(val)):
                 break
+            if relaxation == "start":  # comparison only: no separation
+                break
             t = time.time()
             Y = x[YI]
             lhs = x[blk] @ r
@@ -791,6 +809,8 @@ def solve(
             status = "time_limit"
             break
         b, _, lo, hi, pb, bid = heapq.heappop(heap)
+        if trace is not None:
+            trace.append((time.time() - T, min(b, dropped, ub)))
         if b >= cut():
             dropped = min(dropped, b)
             leaves.append((lo, hi, pb))
@@ -799,6 +819,19 @@ def solve(
         if (lo == hi).all():
             tryy(lo)
             leaves.append((lo, hi, None))
+            continue
+        if relaxation == "simple":  # comparison only: the bound of problem (24) alone
+            v, y = AL.bound(lo, hi, True)
+            st["lps"] += 1
+            v = max(v, b)
+            if v < INF and tryy(y):
+                ls()
+            if root is None:
+                root, troot = v, time.time() - T
+            if v >= cut():
+                dropped = min(dropped, v)
+                continue
+            split(lo, hi, np.minimum(y, 1 - y) + 1e-3 * pr.lam.sum(0), v, None, None)
             continue
         if bid is None:  # not known yet whether this box has a rule
             q = AL.bound(lo, hi)
@@ -846,6 +879,8 @@ def solve(
     if root is None:
         root = troot = np.nan
     lbd = min([ub, dropped] + [t[0] for t in heap])
+    if relaxation == "simple":
+        st["peak"] = 1 + m  # rows of the linear program of problem (24); the multiplied constraints are not used
     if cert is not None:
         cert.update(leaves=leaves + [(t[2], t[3], t[4]) for t in heap], proofs=proofs, f=pf, w=pw, z=pz, pairs=prs)
     return dict(

@@ -1,12 +1,12 @@
 Certificates of optimality
 Checking the certificates in certificates:
-  certificate_I15_N100_S0.3_seed1.json       cost at most -45080.3557, optimum at least -45080.3750, relative gap 4.3e-07,  3 boxes,  72 kB, 0.04 s
-  certificate_I15_N100_S0.6_seed1.json       cost at most -50247.5951, optimum at least -50247.5951, relative gap 1.6e-13,  8 boxes, 122 kB, 0.10 s
-  certificate_I20_N100_S0.3_seed1.json       cost at most -59599.6042, optimum at least -59599.6302, relative gap 4.4e-07,  4 boxes, 110 kB, 0.06 s
-  certificate_I20_N2000_S0.6_seed1.json      cost at most -61418.4412, optimum at least -61418.4412, relative gap 2.7e-10, 14 boxes, 353 kB, 0.21 s
-  certificate_I20_N500_S0.3_seed1.json       cost at most -56927.4163, optimum at least -56927.4163, relative gap 9.5e-14,  9 boxes, 199 kB, 0.13 s
-  certificate_I20_N500_S0.6_seed1.json       cost at most -62351.4017, optimum at least -62351.4282, relative gap 4.2e-07, 17 boxes, 313 kB, 0.21 s
-  certificate_I30_N500_S0.3_seed1.json       cost at most -61673.8903, optimum at least -61673.8903, relative gap 5.5e-12,  4 boxes, 223 kB, 0.15 s
+  certificate_I15_N100_S0.3_seed1.json       cost at most -45080.3557, optimum at least -45080.3750, relative gap 4.3e-07,  3 boxes,  72 kB, 0.05 s
+  certificate_I15_N100_S0.6_seed1.json       cost at most -50247.5951, optimum at least -50247.5951, relative gap 1.6e-13,  8 boxes, 122 kB, 0.11 s
+  certificate_I20_N100_S0.3_seed1.json       cost at most -59599.6042, optimum at least -59599.6302, relative gap 4.4e-07,  4 boxes, 110 kB, 0.08 s
+  certificate_I20_N2000_S0.6_seed1.json      cost at most -61418.4412, optimum at least -61418.4412, relative gap 2.7e-10, 14 boxes, 353 kB, 0.26 s
+  certificate_I20_N500_S0.3_seed1.json       cost at most -56927.4163, optimum at least -56927.4163, relative gap 9.5e-14,  9 boxes, 199 kB, 0.17 s
+  certificate_I20_N500_S0.6_seed1.json       cost at most -62351.4017, optimum at least -62351.4282, relative gap 4.2e-07, 17 boxes, 313 kB, 0.27 s
+  certificate_I30_N500_S0.3_seed1.json       cost at most -61673.8903, optimum at least -61673.8903, relative gap 5.5e-12,  4 boxes, 223 kB, 0.19 s
 
 Small instances: 48 of 48 certificates accepted, 48 proved intervals contain the enumerated optimum, largest gap 9.4e-07.
 Certificates altered on purpose: 366; rejected 63; accepted, and the proved interval is still true, 303; false proofs 0.
