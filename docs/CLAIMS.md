@@ -3,6 +3,18 @@
 Each command prints from the recorded data in seconds. With `--run` it computes the result again, with `--run --sample` a small part of it.
 "M*" is the smallest bound for which the standard formulation is correct on an instance; it is known only after the instance is solved.
 
+## Tables and figures
+
+| Item of the paper | Command | Where to look |
+|---|---|---|
+| Figure 1 | `figure1` | the file `results/recorded/figure1.pdf`; the command draws it again into `results/drawn/`; the numbers of panel (a) are also printed by `example` |
+| Table 1 (data of Classes A and B) | `instances` | first line: all 490 instance files are drawn again from their seeds |
+| Table 2, all rows | `table2` | the table |
+| Table 3, all rows | `table3` | first table, "Table 3 as it is printed in the paper" |
+| Figure 2 | `figure2` | the file `results/recorded/figure2.pdf`; the command draws it again into `results/drawn/` |
+| Table 4, all rows | `table4` | the table |
+| Table 5, all rows | `table5` | first table, "Table 5 as it is printed in the paper" |
+
 ## Finding 1: bounds that are too small or too large change decisions, but this can be detected (Section 4.2)
 
 | Statement in the paper | Command | Where to look |
@@ -16,10 +28,10 @@ Each command prints from the recorded data in seconds. With `--run` it computes 
 | A valid but large bound: Gurobi with M = 10^4 reports a suboptimal decision as optimal in 54 of 80 runs | `solver_effects` | second table |
 | A second evaluation exposes 315 of the 317 suboptimal results with a large bound (with the 334 of 337 above: 649 of 654, Section 1.3) | `solver_effects` | line "All pairs together" |
 | The errors follow the product of M and the tolerance: 54 or 55 suboptimal decisions for three pairs with the product 0.1 | `solver_effects` | table "ordered by the product" |
-| Leading term of the limit for the error of the value (Proposition 2), computed without the solver under test; no run of Gurobi, HiGHS or SCIP exceeds it | `table3` | first table; "above the leading term: 0" |
+| Leading term of the limit for the error of the value (Proposition 2), computed without the solver under test; no run of Gurobi, HiGHS or SCIP exceeds it | `table3` | table "Leading term of the limit"; "above the leading term: 0" |
 | The other term, c tol: at most 0.7% of the optimal cost for the tolerance 1e-4, 0.07% for the smaller ones | `table3` | column "c tol" |
 | The limit is sharp up to c tol for all pairs (Proposition 2 (iii), Lemma S1); Gurobi reaches the leading term on 32 of 80 instances (product 1), up to 0.001 percentage points | `table3` | line "The condition of Proposition 2 (iii)"; line "M=1e+05 tol=1e-05": "equal to it: 32" |
-| The limit stays at 31.5% below the threshold and grows above it | `table3` | second table |
+| The limit stays at 31.5% below the threshold and grows above it | `table3` | table "The same on both sides of the threshold" |
 | With the bound proved in advance, or with IntegralityFocus = 1, no error | `solver_effects` | second table |
 | M = 10^8 with Gurobi: 6 of 20 runs optimal | `table4` | row "M=10^8" |
 
@@ -54,7 +66,7 @@ Each command prints from the recorded data in seconds. With `--run` it computes 
 | Class B: median of 8 nodes, Gurobi 148 to 7,296 | `table5`, `proved_bound` | "median nodes" |
 | Class B: the products without a bound give 511 and 8,191 nodes, the complete tree, on all 20 instances with 8 and 12 facilities | `table5` | "complete tree" |
 | Class B: Gurobi with a bound proved in advance | `proved_bound` | first lines |
-| Class C with 32 lines | `network` | table |
+| Class C with 32 lines | `table5`, `network` | rows "C, K=2" and "C, K=3"; first table of `network` |
 | Benchmark data of the OR-Library: Gurobi solves five of six instances within 1,800 seconds, BFBC none | `benchmark` | first table |
 | Class B: BFBC faster than Gurobi with a proved bound on 32 of 34 instances; Class C and benchmark: slower on 17 of 18 | `benchmark` | last table |
 | Class B with sets of different width: BFBC faster on 59 of 60 problems, median ratio 3.2 without and 2.3 with a common distribution | `extra` | second block |

@@ -6,7 +6,7 @@ import os
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIST = "CHECKSUMS.txt"
 TITLE = "Version of this archive"
-SKIP = ("__pycache__", ".pytest_cache", ".git", "new")
+SKIP = ("__pycache__", ".pytest_cache", ".git", "new", "drawn")
 BINARY = (".pdf", ".png")
 
 

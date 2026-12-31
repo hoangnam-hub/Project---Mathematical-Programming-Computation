@@ -10,7 +10,7 @@ from table5 import mean_time
 
 METHODS = ["ours", "valid", "M=100", "M=1e4", "M=1e4 IF", "ind", "direct"]
 
-TITLE = "Table 5, Class C (network hardening)"
+TITLE = "Table 5, rows of Class C (network hardening)"
 RUNTIME = "4.5 hours, needs Gurobi"
 
 
@@ -58,7 +58,7 @@ def show(folder=RECORDED):
     print("  incorrect results reported as optimal: %d" % int((d.optimal & ~d.correct).sum()))
     print("  speed check: %.2f to %.2f s" % (d.speed_check.min(), d.speed_check.max()))
     small(folder)
-    return rows
+    return None  # the rows of Class C in the layout of the paper are printed by the command table5
 
 
 def small(folder):

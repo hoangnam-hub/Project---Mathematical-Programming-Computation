@@ -1,4 +1,20 @@
-Table 5: comparison on Class B
+Table 5: comparison on Classes B and C
+Table 5 as it is printed in the paper. 'solved': instances solved correctly; 'time': shifted geometric mean in seconds
+(one decimal below 3 seconds). Rows of Class B: 10 instances; rows of Class C: 6 instances. 'Nodes': median over the solved instances.
+  instances  BFBC: solved  time  Proved: solved  time  M=10: solved  time  M=10^4: solved  time  Indicator: solved  time  Products: solved  time
+  B, I=8               10     4              10     6            10     4              10     6                 10     7                10    11
+  B, I=12              10    10              10    24            10    13              10    22                 10    41                10   180
+  B, I=15              10    30             8/8    69            10    34              10    63                  9   145                 7   383
+  B, I=20              10    80             3/6   326            10   146               5   320                  4   494                 2   564
+  All of B             40    22           31/34    40            40    29              35    49                 33    81                29   163
+  Nodes                 8                   461                 148                   741                      769                   7,296      
+  C, K=2                6    18               6   0.3            --    --               0   600                  0   600                 0   600
+  C, K=3                5    95               6   2.5            --    --               1   310                  0   600                 0   600
+  Nodes                13                     1                  --                     1                       --                      --      
+  'Proved' (command proved_bound): Gurobi with the bound that is proved in advance. 8/8 means: 8 of the 10 instances of the
+  row have such a bound, and all 8 are solved. The rows of Class C come from the command network.
+
+Class B with all bounds that were tried, and comparisons instance by instance:
   I    ours solved  time  M=10 solved  time  M=100 solved  time  M=1e4 solved  time  ind solved  time  direct solved  time
   8             10     4           10     4            10     6            10     6          10     7             10    11
   12            10    10           10    13            10    20            10    22          10    41             10   180

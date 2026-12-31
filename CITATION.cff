@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the paper."
 title: "ddro_exact: exact methods for decision-dependent distributionally robust optimization without bounds on dual multipliers"
 type: software
-version: 1.0.0
-date-released: 2026-12-29
+version: 1.0.1
+date-released: 2026-12-31
 license: MIT
 repository-code: "https://github.com/hoangnam-hub/ddro_exact"
 authors:

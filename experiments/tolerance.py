@@ -144,6 +144,47 @@ def optimum(d):
     return g.set_index(["S", "seed"]).value
 
 
+def paper_table(folder, limit, best):
+    """Table 3 as it is printed in the paper: one row for every pair of M and tolerance. The column "limit" is computed here
+    without Gurobi; the other columns are the runs of Gurobi (command solver_effects, parts TH and TO of the timing runs).
+    Returns the rows of the table in LaTeX."""
+    import timing
+    from common import print_rows
+
+    try:
+        g = pd.concat([timing.load(folder if os.path.exists(os.path.join(folder, timing.FILE)) else RECORDED, p) for p in ("TH", "TO")])
+    except SystemExit:
+        print("Table 3 needs the runs of Gurobi (command solver_effects), which are not there yet.\n")
+        return []
+    g = g.join(g[g.method == "valid"].set_index(["S", "seed"]).best.rename("optimum"), on=["S", "seed"])
+    g = g[np.array([(S, seed) in best.index for S, seed in zip(g.S, g.seed)])]  # a sample has fewer instances
+    pairs = {"M=100": (1e2, 1e-5), "M=1e3": (1e3, 1e-5), "M=1e4": (1e4, 1e-5), **timing.TOLERANCES}
+    power = lambda v: int(round(np.log10(v)))
+    pct = lambda v: "0" if v < 0.05 else "%.1f" % v
+    rows = []
+    for m, (M, tol) in sorted(pairs.items(), key=lambda p: (power(p[1][0] * p[1][1]), p[1][0])):
+        h = g[g.method == m]
+        if not len(h):
+            continue
+        k = float("%.0e" % (M * tol))
+        top = np.median([limit[(S, seed, k)] for S, seed in best.index])
+        e = 100 * (h.reported - h.optimum).abs() / h.optimum.abs()
+        sub = h.true_value - h.optimum > timing.COST_TOL * h.optimum.abs()
+        extra = 100 * ((h.true_value - h.optimum) / h.optimum.abs()).max()
+        cells = ["$10^{%d}$" % power(M), "$10^{%d}$" % power(tol), "$10^{%d}$" % power(M * tol), "%.2f" % top if top < 0.1 else "%.1f" % top]
+        cells += [pct(e.median()), pct(e.max()), str(int((e > 100 * timing.VALUE_TOL).sum())), str(int(sub.sum())), pct(extra)]
+        rows.append(" & ".join(cells) + "\\\\")
+    if folder == RECORDED:
+        print("Table 3 as it is printed in the paper: Gurobi on %d instances of Class C; every bound M is valid." % len(best))
+    else:
+        print("Table 3 in the layout of the paper, for the %d instances of this run; the columns of Gurobi are its runs on these instances." % len(best))
+    print("Errors and extra costs in percent of the optimal cost; 'limit': median of the leading term of the limit in Proposition 2.")
+    head = ["M", "tol", "M*tol", "limit", "median error", "largest error", "incorrect values", "suboptimal decisions", "largest extra cost"]
+    print_rows(head, [r.replace("^{", "^").replace("}$", "$") for r in rows])
+    print()
+    return rows
+
+
 def show(folder=RECORDED):
     from common import read
 
@@ -153,6 +194,7 @@ def show(folder=RECORDED):
     d["error"] = 100 * (d.best - d.value) / d.best.abs()
     d["extra"] = 100 * (d.true_value - d.best) / d.best.abs()
     limit = d[d.what == "limit"].set_index(["S", "seed", "product"]).error
+    table = paper_table(folder, limit, best)
     large = d[d.what == "limit"].set_index(["S", "seed", "product"]).top  # largest multiplier in the solution of the model
     print("Leading term of the limit for the error that the tolerance of a solver can cause, in percent of the optimal cost (%d instances):" % len(best))
     print(limit.groupby("product").describe()[["count", "min", "50%", "max"]].round(2).to_string())
@@ -175,7 +217,8 @@ def show(folder=RECORDED):
 
         t = [timing.load(folder if os.path.exists(os.path.join(folder, timing.FILE)) else RECORDED, p) for p in ("TH", "TO")]
     except SystemExit:
-        return print("\nThe runs of Gurobi (solver_effects) are not there yet.")
+        print("\nThe runs of Gurobi (solver_effects) are not there yet.")
+        return table
     pairs = {"M=100": (1e2, 1e-5), "M=1e3": (1e3, 1e-5), "M=1e4": (1e4, 1e-5), **timing.TOLERANCES}
     c = {}
     for q in lists.THRESHOLD:
@@ -200,6 +243,7 @@ def show(folder=RECORDED):
         text = "  M=%.0e tol=%.0e product=%.0e  %d runs, median error %.2f%%, largest %.2f%%, c tol %.6f%%, above the leading term: %d, equal to it: %d"
         print(text % (M, tol, k, len(g), abs(np.median(e)), max(e), rest, above, reached))
     print("('equal': the two numbers differ by at most %g percentage points)" % REACHED)
+    return table
 
 
 def check_new():

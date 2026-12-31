@@ -6,7 +6,7 @@ import os
 import numpy as np
 
 import root_gap
-from common import RECORDED, read
+from common import RECORDED, figure_path, read
 
 TITLE = "Figure 2: strength of the linear relaxations"
 RUNTIME = "1 hour"
@@ -83,10 +83,10 @@ def draw(folder=RECORDED):
 
 def show(folder=RECORDED):
     fig = draw(folder)
-    path = os.path.join(folder, "figure2.pdf")
+    path = figure_path(folder, "figure2.pdf")
     fig.savefig(path, metadata={"CreationDate": None})
     fig.savefig(path[:-3] + "png", dpi=220)
-    print("The figure is in", path)
+    print("Figure written to %s (the figure of the paper is results/recorded/figure2.pdf)" % os.path.relpath(path, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace(os.sep, "/"))
     root_gap.show(folder)
 
 

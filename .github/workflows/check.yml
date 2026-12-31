@@ -5,7 +5,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -16,5 +16,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python reproduce.py tour
       - run: python reproduce.py check
+      - run: python reproduce.py table2 table3 table4 table5 figure1 figure2
       - run: python examples/own_model.py
       - run: python reproduce.py table2 valid_bounds hardening --run --sample

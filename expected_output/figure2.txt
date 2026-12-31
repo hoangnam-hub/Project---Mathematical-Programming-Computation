@@ -1,5 +1,5 @@
 Figure 2: strength of the linear relaxations
-The figure is in results/recorded/figure2.pdf
+Figure written to results/drawn/figure2.pdf (the figure of the paper is results/recorded/figure2.pdf)
 Median gap of the linear relaxation at the root, in percent of |F*|; x = multiple of the smallest correct bound
       ours  gap_x1   gap_x3  gap_x10   gap_x30  gap_x100  gap_x1000  gap_x10000  gap_proved  no_bound
 kind                                                                                                 

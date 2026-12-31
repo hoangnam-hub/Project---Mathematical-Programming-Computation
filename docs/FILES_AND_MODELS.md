@@ -146,7 +146,7 @@ two). The rounded solution of each node is improved in the same way.
 | `experiments/solver_effects.py` | Section 4.3 with Gurobi: does the predicted threshold appear in its search, and do its cuts repair the relaxation |
 | `experiments/table2.py` | Table 2 and the text around it: a fixed bound of 100, on 480 generated instances |
 | `experiments/table4.py` | Table 4: Class A, BFBC-S against Gurobi with seven treatments of the products (part A of timing.py), and with the revenue outside the worst case and for 12 and 15 facilities (part AX, command extra) |
-| `experiments/table5.py` | Table 5: Class B, BFBC against Gurobi on the standard formulation (part B of timing.py) |
+| `experiments/table5.py` | Table 5: prints the whole table as in the paper (Classes B and C), then BFBC against Gurobi on Class B with all bounds (part B of timing.py) |
 | `experiments/theorems.py` | The statements of Sections 2 and 3 on 750 small random problems, 300 random nodes, and 300 problems with a tolerance, by enumeration |
 | `experiments/timing.py` | The timing runs of Sections 4.2 to 4.4 (Tables 3 to 5), one after the other on one machine |
 | `experiments/tolerance.py` | Table 3: errors through the integrality tolerance, predicted before the run (Proposition 2) |

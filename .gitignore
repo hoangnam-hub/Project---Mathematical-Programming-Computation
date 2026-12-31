@@ -4,4 +4,5 @@ __pycache__/
 *.dll
 *.dylib
 results/new/
+results/drawn/
 .venv/

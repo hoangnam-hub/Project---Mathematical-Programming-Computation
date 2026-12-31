@@ -5,43 +5,32 @@
 > Hoang Nam Nguyen: *The cost of big-M bounds in decision-dependent distributionally robust optimization
 > and a bound-free branch-and-cut method.* Manuscript, 2026.
 
-Decision-dependent distributionally robust problems are usually solved by a dual reformulation that needs an upper bound *M* on dual
-multipliers. The paper does three things, and this repository lets you check each of them:
+This repository lets you check **every table, every figure and every number** of the paper. The quick check in Section 1 takes two minutes
+and needs no commercial solver.
 
-1. **Measure** what the bound costs. A bound that is too small changes the decision: M = 100 does so on 242 of 480 instances. A valid bound
-   that is too large does so as well: with M = 10^4, Gurobi reports a suboptimal decision as optimal in 54 of 80 runs. And without a stated
-   bound, Gurobi explores the complete enumeration tree on all 46 facility location instances with 8 or 12 facilities.
-2. **Predict** both effects before the run. Theorem 1 gives the threshold from which on a valid bound weakens the relaxation, and the
-   experiments confirm it to four digits. On 60 problems of one instance class, the root gap with a proved bound is below 20% if all
-   decisions have a common distribution and above 400% otherwise. Proposition 2 gives a limit for the error that a large bound can cause through the tolerance of
-   the solver. Its leading term depends only on the product of M and the tolerance; the other term, c tol, is at most 0.7% of the cost in our runs.
-3. **Remove** the bound: a bound-free reformulation and two exact methods without any M. **BFBC** (bound-free branch-and-cut) is for one
-   shared distribution, and its variant **BFBC-S** is for separate distributions.
+| You want to | Do this | Time |
+|---|---|---|
+| see that the main findings are true | `python reproduce.py tour` (Section 1) | 1 minute |
+| see one table or figure of the paper | `python reproduce.py table2`, for example (Section 2) | seconds |
+| compute a table or figure again | add `--run`, or `--run --sample` for a small part (Section 2) | minutes to hours |
+| find where one number of the paper comes from | open [docs/CLAIMS.md](docs/CLAIMS.md) | |
 
-**When to use which method?** With separate distributions, BFBC-S was faster than Gurobi on every instance: it solves all instances
-with up to 40 facilities within two minutes, and Gurobi finishes none with 15 facilities within five minutes. (Up to about 15 facilities,
-complete enumeration in compiled code is as fast; with 20 facilities it takes 42 to 45 seconds and BFBC-S 1 to 14.) With one shared distribution, prove a bound in
-advance (`solvers/valid_bound_shared.py` does this) and use it in the standard formulation, or use BFBC. In our tests, BFBC was faster on
-32 of 34 instances of Class B, and on 59 of 60 problems of this class with ambiguity sets of different width. The standard formulation was
-faster on 17 of 18 instances of Class C and of the benchmark data of the OR-Library, where small bounds can be proved; BFBC did not finish
-on the benchmark data within 30 minutes. If no bound can be proved, BFBC still works.
+## 1. Quick Start (Two Minutes, No Commercial Solver)
 
-![Figure 2 of the paper](docs/figure2.png)
+**Step 1.** Install Python 3.12 or newer.
 
-*Left: the root gap of the standard formulation grows in proportion to M, even from the smallest correct bound M\* on; the dashed lines
-are our relaxations, which contain no M. Right: Theorem 1 predicts at which strength S of the decision effect this loss sets in
-(dotted line, S = 6/13). The number of nodes of the solver changes at the same place.*
+**Step 2.** Get the code: press the green button **Code** on the GitHub page, then **Download ZIP**, and unzip the file.
+(Or type `git clone https://github.com/hoangnam-hub/ddro_exact.git`.)
 
-## 1. Check the main findings in five minutes (no commercial solver)
+**Step 3.** Open a terminal in the unzipped folder, the one that contains `reproduce.py`, and type
 
-You need Python 3.12 or newer. Clone the repository, or press **Code** and **Download ZIP** and unzip the file.
-
-    git clone https://github.com/hoangnam-hub/ddro_exact.git
-    cd ddro_exact
     pip install -r requirements.txt
     python reproduce.py tour
 
-The tour takes less than one minute and computes everything while you watch. This is its output, shortened:
+If `python` is not found, type `python3` instead (Linux, macOS) or `py` (Windows).
+
+**What you should see.** The tour takes less than one minute. It computes one example of every main finding while you watch, and its
+last line must be `ALL FINDINGS CONFIRMED`. This is its output, shortened:
 
     1. A bound that is too small gives a suboptimal plan with an optimality gap of zero (Figure 1a, Section 4.2)
        HiGHS, fixed bound M = 100:      gap 0, reported worst-case profit     2,353
@@ -69,48 +58,59 @@ The tour takes less than one minute and computes everything while you watch. Thi
        [ok] certificate accepted; 6 more in the folder certificates/
     ALL FINDINGS CONFIRMED (27 seconds)
 
-`python reproduce.py version` prints the version number and checks the files of this archive against the list `CHECKSUMS.txt`.
-`python reproduce.py check` (half a minute) compares both methods with complete enumeration on small instances of every kind and must
-end with `ALL CHECKS PASSED`.
+**Step 4 (optional).** Two more quick checks:
 
-## 2. Reproduce every table and figure
+    python reproduce.py check       both methods against complete enumeration (half a minute); must end with ALL CHECKS PASSED
+    python reproduce.py version     version number; checks that no file of this archive is missing or changed
 
-Each item of the paper has one command.
+## 2. Reproduce Every Table and Figure
 
-    python reproduce.py table2                    print the result from the recorded data (seconds)
+Each item of the paper has one command, and each command has three forms. For Table 2, for example:
+
+    python reproduce.py table2                    print the table from the recorded data (seconds)
     python reproduce.py table2 --run              compute it again and compare with the recorded data
     python reproduce.py table2 --run --sample     the same for a small part of the instances (about a minute)
 
-A repeated computation ends with `VERDICT: REPRODUCED`, or with a list of the rows that differ.
+- The first form prints the table with the numbers of the paper. The same text is in the folder `expected_output/`, so that it can
+  also be read without running anything.
+- A repeated computation ends with `VERDICT: REPRODUCED`, or with a list of the rows that differ.
+- The commands `figure1` and `figure2` draw the figures again and write them as PDF files to `results/drawn/` (with `--run`: to
+  `results/new/`). The figures of the paper are `results/recorded/figure1.pdf` and `results/recorded/figure2.pdf`.
+- `python reproduce.py` without a command lists all commands.
 
-| Command | Paper | What it shows | Time with `--run` (\*) | Gurobi |
+The table follows the order of the paper.
+
+| In the paper | Command | What it shows | Time with `--run` (\*) | Gurobi |
 |---|---|---|---|---|
-| `example` | Section 1, Figure 1(a) | the example of the introduction, with an open-source solver | 20 seconds |  |
-| `table2` | Table 2 | a fixed bound of 100 on 480 instances | 2 minutes |  |
-| `detection` | Section 4.2 | a second evaluation exposes 334 of 337 suboptimal results | 10 minutes |  |
-| `table3` | Table 3 | limit for the error of a large M (Proposition 2), computed before the run, against the errors of three solvers | 10 minutes; 60 with HiGHS and SCIP |  |
-| `table4` | Table 4, 8 facilities | Class A: BFBC-S against Gurobi | 20 minutes | yes |
-| `table5` | Table 5, Class B | BFBC against Gurobi | 10 hours | yes |
-| `proved_bound` | Table 5, "Proved" | Class B: Gurobi with the smallest bound that can be proved in advance | 70 minutes | yes |
-| `network` | Table 5, Class C | BFBC against Gurobi | 4.5 hours | yes |
-| `benchmark` | Section 4.4, benchmark data | BFBC against Gurobi on data of the OR-Library | 6 hours | yes |
-| `extra` | Table 4 (12 and 15 facilities), Sections 4.3 and 4.4 | Class A with the revenue outside the worst case and with 12 and 15 facilities; Class B with sets of different width; time to compute a proved bound | 7 hours | yes |
-| `scale_free` | Section 4.4, summary | root gaps with the proved bounds, which do not depend on the units; shares of the time of BFBC | 15 minutes |  |
-| `larger` | Section 4.4, larger instances | our methods on larger instances | 75 minutes |  |
-| `figure1` | Figure 1 | the example, and incorrect results against the bound M | 3 minutes |  |
-| `figure2` | Figure 2 | loss of the linear relaxation against M, and the predicted threshold | 1 hour |  |
-| `width` | Section 4.3 | Class B with ambiguity sets of different width: common members, proved bounds and root gaps | 10 minutes |  |
-| `hardening` | Sections 4.2 and 4.5 | Class C: effect of a bound, and agreement with enumeration | 8 minutes |  |
-| `forbidden` | Section 2.3 | the standard formulation may return a forbidden decision | 2 hours | yes |
-| `solver_effects` | Sections 4.2 and 4.3 | Gurobi: errors for eight pairs of M and tolerance, the predicted threshold in its search, and its root bound after cuts | 30 minutes | yes |
-| `valid_bounds` | Section 4.3 | bounds that can be proved in advance, against the largest multipliers | 3 minutes |  |
-| `enumeration` | Section 4.5 | agreement of both methods with complete enumeration | 25 minutes |  |
-| `theorems` | Section 4.5 | the theorems on 750 random problems and 300 random nodes, Proposition 2 on 300 problems | 1 minute |  |
-| `certificates` | Section 4.5 | certificates in exact arithmetic | 6 minutes |  |
-| `limits` | Section 4.5, Limits | several forbidden decisions; two-stage problems with binary uncertainty (not in the paper) | 25 minutes |  |
-| `instances` | Section 4.1 | draws the instance files again and compares | 10 seconds |  |
+| Figure 1 | `figure1` | the example, and incorrect results against the bound M | 3 minutes |  |
+| Section 1, Figure 1(a) | `example` | the example of the introduction, with an open-source solver | 20 seconds |  |
+| Table 1, Section 4.1 | `instances` | draws the instance files again and compares | 10 seconds |  |
+| Table 2 | `table2` | the whole table: a fixed bound of 100 on 480 instances | 2 minutes |  |
+| Section 4.2 | `detection` | a second evaluation exposes 334 of 337 suboptimal results | 10 minutes |  |
+| Sections 4.2 and 4.5 | `hardening` | Class C: effect of a bound, and agreement with enumeration | 8 minutes |  |
+| Sections 4.2 and 4.3 | `solver_effects` | Gurobi: errors for eight pairs of M and tolerance, the predicted threshold in its search, and its root bound after cuts | 30 minutes | yes |
+| Table 3 | `table3` | the whole table: errors of Gurobi for eight pairs of M and tolerance, with the limit of Proposition 2; below it, HiGHS and SCIP. With `--run`, the limit is computed again; the runs of Gurobi are computed again by `solver_effects` | 10 minutes; 60 with HiGHS and SCIP |  |
+| Figure 2 | `figure2` | loss of the linear relaxation against M, and the predicted threshold | 1 hour |  |
+| Section 4.3 | `width` | Class B with ambiguity sets of different width: common members, proved bounds and root gaps | 10 minutes |  |
+| Section 4.3 | `valid_bounds` | bounds that can be proved in advance, against the largest multipliers | 3 minutes |  |
+| Table 4 | `table4` | the whole table: Class A, BFBC-S against Gurobi | 20 minutes | yes |
+| Table 4 (12 and 15 facilities), Sections 4.3 and 4.4 | `extra` | the runs behind the right part of Table 4; Class B with sets of different width; time to compute a proved bound | 7 hours | yes |
+| Table 5 | `table5` | the whole table: BFBC against Gurobi on Classes B and C; below it, Class B with all bounds. With `--run`, Class B is computed again; the column "Proved" and the rows of Class C by the next two commands | 10 hours | yes |
+| Table 5, column "Proved" | `proved_bound` | the runs behind this column: Gurobi with the smallest bound that can be proved in advance | 70 minutes | yes |
+| Table 5, rows of Class C | `network` | the runs behind these rows, and all methods on 30 small instances | 4.5 hours | yes |
+| Section 4.4, benchmark data | `benchmark` | BFBC against Gurobi on data of the OR-Library | 6 hours | yes |
+| Section 4.4, larger instances | `larger` | our methods on larger instances | 75 minutes |  |
+| Section 4.4, summary | `scale_free` | root gaps with the proved bounds, which do not depend on the units; shares of the time of BFBC | 15 minutes |  |
+| Section 4.5 | `enumeration` | agreement of both methods with complete enumeration | 25 minutes |  |
+| Section 4.5 | `theorems` | the theorems on 750 random problems and 300 random nodes, Proposition 2 on 300 problems | 1 minute |  |
+| Section 4.5 | `certificates` | certificates in exact arithmetic | 6 minutes |  |
+| Section 4.5, Limits | `limits` | several forbidden decisions; two-stage problems with binary uncertainty (not in the paper) | 25 minutes |  |
+| Section 2.3 | `forbidden` | the standard formulation may return a forbidden decision | 2 hours | yes |
 
-(\*) Two processes on two cores; the runs that need Gurobi, and `larger`: one after the other on the laptop described below.
+(\*) Two processes on two cores; the runs that need Gurobi, and `larger`: one after the other on the laptop described in Section 7.
+
+**Where every number comes from.** [docs/CLAIMS.md](docs/CLAIMS.md) lists every number of the abstract and of the main statements of
+the paper, with the command and the line of output that shows it.
 
 **Three levels of checking**
 
@@ -126,12 +126,38 @@ we used. Where a run has a time limit, a slower machine may solve fewer instance
 
 **Without Gurobi**, `table4`, `table5`, `network`, `proved_bound`, `benchmark` and `extra` use HiGHS for the standard formulation and leave out the
 indicator constraints and the products without a bound. Costs can then be checked, but times are not comparable. All printed results are in the folder `expected_output/`, so that
-they can be read without running anything. [docs/CLAIMS.md](docs/CLAIMS.md) lists **every number of the abstract and of the main
-statements** with the command and the line of output that shows it.
+they can be read without running anything.
 
-An interrupted run of the timing experiments continues where it stopped when the same command is given again.
+## 3. What the Paper Shows
 
-## 3. Solve your own model
+Decision-dependent distributionally robust problems are usually solved by a dual reformulation that needs an upper bound *M* on dual
+multipliers. The paper does three things, and this repository lets you check each of them:
+
+1. **Measure** what the bound costs. A bound that is too small changes the decision: M = 100 does so on 242 of 480 instances. A valid bound
+   that is too large does so as well: with M = 10^4, Gurobi reports a suboptimal decision as optimal in 54 of 80 runs. And without a stated
+   bound, Gurobi explores the complete enumeration tree on all 46 facility location instances with 8 or 12 facilities.
+2. **Predict** both effects before the run. Theorem 1 gives the threshold from which on a valid bound weakens the relaxation, and the
+   experiments confirm it to four digits. On 60 problems of one instance class, the root gap with a proved bound is below 20% if all
+   decisions have a common distribution and above 400% otherwise. Proposition 2 gives a limit for the error that a large bound can cause through the tolerance of
+   the solver. Its leading term depends only on the product of M and the tolerance; the other term, c tol, is at most 0.7% of the cost in our runs.
+3. **Remove** the bound: a bound-free reformulation and two exact methods without any M. **BFBC** (bound-free branch-and-cut) is for one
+   shared distribution, and its variant **BFBC-S** is for separate distributions.
+
+**When to use which method?** With separate distributions, BFBC-S was faster than Gurobi on every instance: it solves all instances
+with up to 40 facilities within two minutes, and Gurobi finishes none with 15 facilities within five minutes. (Up to about 15 facilities,
+complete enumeration in compiled code is as fast; with 20 facilities it takes 42 to 45 seconds and BFBC-S 1 to 14.) With one shared distribution, prove a bound in
+advance (`solvers/valid_bound_shared.py` does this) and use it in the standard formulation, or use BFBC. In our tests, BFBC was faster on
+32 of 34 instances of Class B, and on 59 of 60 problems of this class with ambiguity sets of different width. The standard formulation was
+faster on 17 of 18 instances of Class C and of the benchmark data of the OR-Library, where small bounds can be proved; BFBC did not finish
+on the benchmark data within 30 minutes. If no bound can be proved, BFBC still works.
+
+![Figure 2 of the paper](docs/figure2.png)
+
+*Left: the root gap of the standard formulation grows in proportion to M, even from the smallest correct bound M\* on; the dashed lines
+are our relaxations, which contain no M. Right: Theorem 1 predicts at which strength S of the decision effect this loss sets in
+(dotted line, S = 6/13). The number of nodes of the solver changes at the same place.*
+
+## 4. Solve Your Own Model
 
 `examples/own_model.py` is a complete small example (three decisions, four scenarios). The core is
 
@@ -147,7 +173,7 @@ print(result["status"], result["value"], result["decision"])
 The network application of the paper (`solvers/class_c_model.py`, 130 lines) shows how to supply a function for h_n instead of a list
 of pieces. The solver itself did not have to be changed for it.
 
-## 4. What is in the repository
+## 5. What Is in the Repository
 
     reproduce.py            the command for every table and figure
     solvers/                the two methods, the standard formulations, bounds that can be proved in advance, the certificate checker
@@ -162,16 +188,17 @@ of pieces. The solver itself did not have to be changed for it.
 The two methods are `solvers/class_b_solver.py` (**BFBC**, one shared distribution, Sections 2.4 and 3.1 to 3.3; Algorithm 1 of the
 paper) and `solvers/class_a_solver.py` (**BFBC-S**, separate distributions, Section 3.4).
 
-## 5. Installation details
+## 6. Installation Details
 
-- Python 3.12 or newer; tested with 3.13 on Linux and 3.14 on Windows 11. `pip install -r requirements.txt` installs NumPy, SciPy, pandas,
+- Python 3.12 or newer; tested with 3.13 on Linux and 3.14 on Windows 11. At every change of the repository, GitHub runs the tour, the
+  check and a sample of three results on Linux and on Windows (file `.github/workflows/check.yml`). macOS is not tested automatically. `pip install -r requirements.txt` installs NumPy, SciPy, pandas,
   Matplotlib and the open-source solver HiGHS.
 - Two small C files are compiled automatically on first use, with `gcc` or `cc` on Linux and macOS and with the compiler of the
   Python package `ziglang`, which is in `requirements.txt`, on Windows.
 - SCIP (`pip install pyscipopt`) is optional; only one line of `table3` uses it.
 - Gurobi with a full (for example academic) licence is needed only for the rows marked "yes" above: `pip install gurobipy==13.0.2`.
 
-## 6. Machine of the recorded results
+## 7. Machine of the Recorded Results
 
 All timing results (Tables 3 to 5, the comparisons of Section 4.4, and the runs of Gurobi for Section 4.3): one laptop with an Intel Core
 i5-13450HX processor (16 logical cores) and 16 GB of memory, on mains power, Windows 11, Python 3.14.6, NumPy 2.4.6, SciPy 1.18.0,
@@ -185,7 +212,7 @@ All other results: a Linux computer with two cores, Python 3.13, HiGHS 1.16.1, S
 and counts. Three of them contain runs with a time limit: the runs of HiGHS and SCIP in `table3` (60 seconds), the command `enumeration`
 (fourth row, 150 seconds) and the eight instances of the paragraph "Limits" (300 seconds).
 
-## Licence and citation
+## Licence and Citation
 
 MIT License, see the file `LICENSE`. HiGHS (MIT License), NumPy, SciPy and Matplotlib (BSD-type licences) and Gurobi (commercial) are
 not part of this package. Citation data are in `CITATION.cff`. Questions: hoangnam@hcmus.edu.vn

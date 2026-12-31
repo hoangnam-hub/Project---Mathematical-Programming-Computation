@@ -7,7 +7,7 @@ import numpy as np
 import class_a_model as am
 import instances as ins
 import lists
-from common import RECORDED, compare, parallel, read, write
+from common import RECORDED, compare, figure_path, parallel, read, write
 
 TITLE = "Figure 1: effect of the bound on the multipliers"
 RUNTIME = "3 minutes"
@@ -101,10 +101,10 @@ def show(folder=RECORDED):
     bx.text(11, 48, "Suboptimal\nfacility set", color="#9A4C00", va="center", ha="left")
     bx.set_title("(b) 48 instances", loc="left")
     print("Instance of the introduction: reported %.0f, true profit of that plan %.0f, best plan %.0f; plans %s and %s." % (*profit, e.inside_y, e.optimal_y))
-    out = os.path.join(folder, "figure1.pdf")
-    fig.savefig(out)
+    out = figure_path(folder, "figure1.pdf")
+    fig.savefig(out, metadata={"CreationDate": None})
     plt.close(fig)
-    print("Figure written to", os.path.relpath(out))
+    print("Figure written to %s (the figure of the paper is results/recorded/figure1.pdf)" % os.path.relpath(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace(os.sep, "/"))
 
 
 def check_new():

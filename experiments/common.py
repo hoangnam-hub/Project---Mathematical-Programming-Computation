@@ -9,6 +9,14 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORDED = os.path.join(ROOT, "results", "recorded")  # the results reported in the paper
 NEW = os.path.join(ROOT, "results", "new")  # written by --run
+DRAWN = os.path.join(ROOT, "results", "drawn")  # figures drawn again from the recorded results
+
+
+def figure_path(folder, name):
+    """where a figure is written: drawn from the recorded results, it goes to results/drawn, so that no recorded file changes"""
+    target = DRAWN if os.path.abspath(folder) == os.path.abspath(RECORDED) else folder
+    os.makedirs(target, exist_ok=True)
+    return os.path.join(target, name)
 
 
 def ystr(y):

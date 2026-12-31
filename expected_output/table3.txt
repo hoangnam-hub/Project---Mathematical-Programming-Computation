@@ -1,4 +1,16 @@
 Table 3: errors through the integrality tolerance
+Table 3 as it is printed in the paper: Gurobi on 80 instances of Class C; every bound M is valid.
+Errors and extra costs in percent of the optimal cost; 'limit': median of the leading term of the limit in Proposition 2.
+  M       tol  M*tol  limit  median error  largest error  incorrect values  suboptimal decisions  largest extra cost
+  10^4  10^-9  10^-5   0.01             0              0                 0                     0                   0
+  10^2  10^-5  10^-3    0.9             0              0                 0                     0                   0
+  10^3  10^-5  10^-2    7.6             0            1.2                29                     6                 0.4
+  10^3  10^-4  10^-1   26.4          11.4           23.9                74                    54                13.4
+  10^4  10^-5  10^-1   26.4          11.3           26.2                76                    54                13.0
+  10^5  10^-6  10^-1   26.4          10.9           26.2                75                    55                13.0
+  10^5  10^-5   10^0   33.6          24.2           50.1                79                    75                27.3
+  10^6  10^-5   10^1   34.9          25.1           50.1                77                    73                27.3
+
 Leading term of the limit for the error that the tolerance of a solver can cause, in percent of the optimal cost (80 instances):
           count    min    50%      max
 product                               

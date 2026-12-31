@@ -2,4 +2,4 @@ Figure 1: effect of the bound on the multipliers
 Revenue inside: value wrong [100.0, 100.0, 100.0, 31.2, 0.0] %, set wrong [81.2, 77.1, 62.5, 4.2, 0.0] % at M = [10, 30, 100, 300, 1000]; smallest sufficient bound 179 to 556.
 Revenue outside: value wrong [100.0, 97.9, 50.0, 14.6, 0.0] %, set wrong [20.8, 14.6, 4.2, 0.0, 0.0] % at M = [10, 30, 100, 300, 1000]; smallest sufficient bound 29 to 406.
 Instance of the introduction: reported 2353, true profit of that plan 17205, best plan 20082; plans y11110 and y11111.
-Figure written to results/recorded/figure1.pdf
+Figure written to results/drawn/figure1.pdf (the figure of the paper is results/recorded/figure1.pdf)
