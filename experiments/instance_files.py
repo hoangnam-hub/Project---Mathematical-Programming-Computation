@@ -3,10 +3,12 @@
 python reproduce.py instances           compare
 python reproduce.py instances --run     write files that are missing (an existing file is never changed)
 
-The command also states for which instances of Class A the solver certifies Assumption 2 before the search (every decision
-is allowed; see the header of solvers/class_a_solver.py)."""
+The command also compares instances/index.csv, which lists every file with the experiments that use it, with the lists of the
+experiments (experiments/lists.py), and it states for which instances of Class A the solver certifies Assumption 2 before the
+search (every decision is allowed; see the header of solvers/class_a_solver.py)."""
 
 import csv
+import io
 import os
 
 import numpy as np
@@ -45,6 +47,24 @@ def all_files():
     return files
 
 
+def index_text(files):
+    """the content of instances/index.csv: every file with the experiments that use it"""
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["file", "used_by"])
+    for path, (_, targets) in sorted(files.items()):
+        w.writerow([path.replace(os.sep, "/"), " ".join(targets)])
+    return out.getvalue()
+
+
+def index_is_current(files):
+    path = os.path.join(ins.ROOT, "index.csv")
+    if not os.path.exists(path):
+        return False
+    with open(path, newline="") as f:
+        return f.read().replace("\r\n", "\n") == index_text(files)
+
+
 def show(folder=None):
     files, same, close, wrong, missing = all_files(), 0, 0, [], []
     for path, (draw, _) in sorted(files.items()):
@@ -59,13 +79,15 @@ def show(folder=None):
         else:
             wrong.append(path)
     print("%d instance files: %d identical to a new draw from the seed, %d equal up to rounding." % (len(files), same, close))
+    current = index_is_current(files)
+    print("instances/index.csv (file, experiments that use it): %s" % ("agrees with the lists of the experiments." if current else "DIFFERS from the lists of the experiments; --run writes it again."))
     assumption_2()
     if missing:
         print("%d files are missing, for example %s" % (len(missing), missing[0]))
     if wrong:
         print("%d files differ from a new draw, for example %s." % (len(wrong), wrong[0]))
         print("This can happen if numpy has changed its random streams. The files are the reference, not the seeds.")
-    return not missing and not wrong
+    return not missing and not wrong and current
 
 
 def assumption_2():
@@ -103,8 +125,5 @@ def run(folder=None, workers=1):
                 f.write(ins.text(draw()))
             new += 1
     with open(os.path.join(ins.ROOT, "index.csv"), "w", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(["file", "used_by"])
-        for path, (_, targets) in sorted(files.items()):
-            w.writerow([path.replace(os.sep, "/"), " ".join(targets)])
+        f.write(index_text(files))
     print("%d new files written." % new)

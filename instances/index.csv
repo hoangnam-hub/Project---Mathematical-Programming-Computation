@@ -443,15 +443,15 @@ class_b/B_I10_J20_N0100_seed057.json,enumeration
 class_b/B_I10_J20_N0100_seed058.json,enumeration
 class_b/B_I10_J20_N0100_seed059.json,enumeration
 class_b/B_I10_J20_N0100_seed060.json,enumeration
-class_b/B_I12_J20_N0100_seed001.json,table5
-class_b/B_I12_J20_N0100_seed002.json,table5
+class_b/B_I12_J20_N0100_seed001.json,table5 width
+class_b/B_I12_J20_N0100_seed002.json,table5 width
 class_b/B_I12_J20_N0100_seed003.json,table5
-class_b/B_I12_J20_N0100_seed004.json,table5
+class_b/B_I12_J20_N0100_seed004.json,table5 width
 class_b/B_I12_J20_N0100_seed005.json,table5
-class_b/B_I15_J20_N0100_seed001.json,table5 larger certificates limits
-class_b/B_I15_J20_N0100_seed002.json,table5
+class_b/B_I15_J20_N0100_seed001.json,table5 width larger certificates limits
+class_b/B_I15_J20_N0100_seed002.json,table5 width
 class_b/B_I15_J20_N0100_seed003.json,table5 forbidden
-class_b/B_I15_J20_N0100_seed004.json,table5
+class_b/B_I15_J20_N0100_seed004.json,table5 width
 class_b/B_I15_J20_N0100_seed005.json,table5
 class_b/B_I15_J20_N0500_seed001.json,limits
 class_b/B_I20_J20_N0100_seed001.json,table5 certificates limits

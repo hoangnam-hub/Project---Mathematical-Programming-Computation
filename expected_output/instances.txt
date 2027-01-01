@@ -1,5 +1,6 @@
 Instance files
 490 instance files: 483 identical to a new draw from the seed, 7 equal up to rounding.
+instances/index.csv (file, experiments that use it): agrees with the lists of the experiments.
 Class A, Assumption 2 (every decision allowed): certified before the search on 614 of the 614 instances with S < 1 that the
   paper uses; there the variance exceeds the smallest attainable variance by at least 40.0 on the whole range.
   Certified on 0 of the 120 instances with S = 1, which occur only in Table 2, where the forbidden decision is left out.

@@ -22,7 +22,7 @@ Tour: the main findings, computed now, without a commercial solver
 
 3. Without a bound the relaxation stays strong (Section 4.4)
 ----------------------------------------------------------------------------------------------------
-   The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.8 s
+   The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.7 s
    Class A, 8 facilities, BFBC-S: 19 nodes, 0.09 s (Gurobi with M = 10^6 needs 2^9 - 1 = 511 nodes, Table 4)
    [ok] root gap below 1% where the standard relaxation has 320,701%
    [ok] the optimum of all 256 plans, in 19 nodes
@@ -32,4 +32,4 @@ Tour: the main findings, computed now, without a commercial solver
    certificate_I30_N500_S0.3_seed1.json: 30 facilities, 500 scenarios, proved relative gap 5.5e-12
    [ok] certificate accepted; 6 more in the folder certificates/
 
-ALL FINDINGS CONFIRMED (31 seconds)
+ALL FINDINGS CONFIRMED (30 seconds)

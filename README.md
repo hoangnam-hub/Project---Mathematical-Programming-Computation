@@ -49,14 +49,14 @@ last line must be `ALL FINDINGS CONFIRMED`. This is its output, shortened:
        [ok] the root gap changes its behaviour between S = 0.4615 and S = 0.4616
        [ok] so does the size of the search tree
     3. Without a bound the relaxation stays strong (Section 4.4)
-       The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.8 s
+       The last instance (S = 0.50), BFBC, no bound: root gap 0.00%, 1 node(s), 4.7 s
        Class A, 8 facilities, BFBC-S: 19 nodes, 0.09 s (Gurobi with M = 10^6 needs 2^9 - 1 = 511 nodes, Table 4)
        [ok] root gap below 1% where the standard relaxation has 320,701%
        [ok] the optimum of all 256 plans, in 19 nodes
     4. The optimum can be verified without any solver, in integer arithmetic (Section 4.5)
        certificate_I30_N500_S0.3_seed1.json: 30 facilities, 500 scenarios, proved relative gap 5.5e-12
        [ok] certificate accepted; 6 more in the folder certificates/
-    ALL FINDINGS CONFIRMED (31 seconds)
+    ALL FINDINGS CONFIRMED (30 seconds)
 
 **Step 4 (optional).** Two more quick checks:
 
@@ -203,6 +203,15 @@ paper) and `solvers/class_a_solver.py` (**BFBC-S**, separate distributions, Sect
 - Gurobi with a full (for example academic) licence is needed only for the rows marked "yes" above: `pip install gurobipy==13.0.2`.
 
 ## 7. What Is New
+
+### Version 1.0.4
+
+A maintenance release. No solver, no instance and no recorded result has changed.
+
+- **`instances/index.csv`** lists every instance file with the experiments that use it. Six files of Class B now also carry the
+  label `width`, which the lists of the experiments already had. Writing the index again (`python reproduce.py instances --run`)
+  therefore no longer changes it, and `python reproduce.py version` still reports no changed file afterwards.
+- `python reproduce.py instances` compares the index with the lists of the experiments, and `tests/test_all.py` has a test for it.
 
 ### Version 1.0.3
 

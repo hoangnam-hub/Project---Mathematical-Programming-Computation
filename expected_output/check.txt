@@ -8,7 +8,7 @@ Quick check of the installation
    Class B: its certificate is accepted by the exact checker                                  ok (gap 2e-13)
    Class B with a forbidden decision, extra inequality: the enumerated optimum                ok (3 nodes)
    Class B with a forbidden decision, splitting: the enumerated optimum                       ok (13 nodes)
-   Class B with a forbidden decision: the standard formulation, M = 10, returns the optimum   ok (4 s)
+   Class B with a forbidden decision: the standard formulation, M = 10, returns the optimum   ok (3 s)
    Class C (network hardening): BFBC returns the enumerated optimum                           ok (1831.167)
    Class C: the standard formulation, M = 10, returns the optimum                             ok 
    BFBC-S, no tangent point at the root node: the node is split, and both decisions are evaluated ok (costs 1500 and 111.16)

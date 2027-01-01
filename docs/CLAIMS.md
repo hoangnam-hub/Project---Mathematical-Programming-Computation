@@ -8,7 +8,7 @@ Each command prints from the recorded data in seconds. With `--run` it computes 
 | Item of the paper | Command | Where to look |
 |---|---|---|
 | Figure 1 | `figure1` | the file `results/recorded/figure1.pdf`; the command draws it again into `results/drawn/`; the numbers of panel (a) are also printed by `example` |
-| Table 1 (data of Classes A and B) | `instances` | first line: all 490 instance files are drawn again from their seeds |
+| Table 1 (data of Classes A and B) | `instances` | first line: all 490 instance files are drawn again from their seeds; second line: the index of the files agrees with the lists of the experiments |
 | Table 2, all rows | `table2` | the table |
 | Table 3, all rows | `table3` | first table, "Table 3 as it is printed in the paper" |
 | Figure 2 | `figure2` | the file `results/recorded/figure2.pdf`; the command draws it again into `results/drawn/` |

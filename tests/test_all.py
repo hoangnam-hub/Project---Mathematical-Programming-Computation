@@ -173,6 +173,13 @@ def test_exact_tangent_test_and_certificate():
     assert certified >= 50
 
 
+def test_index_of_the_instance_files_is_current():
+    """instances/index.csv lists every instance file with the experiments that use it; writing it again must not change it"""
+    import instance_files
+
+    assert instance_files.index_is_current(instance_files.all_files())
+
+
 def test_simple_bounds_are_valid():
     """the weaker bounds of the command controls never exceed the cost of a decision of their node, and their trees end at the optimum"""
     import class_a_solver as a
