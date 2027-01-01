@@ -85,7 +85,7 @@ The table follows the order of the paper.
 | Figure 1 | `figure1` | the example, and incorrect results against the bound M | 3 minutes |  |
 | Section 1, Figure 1(a) | `example` | the example of the introduction, with an open-source solver | 20 seconds |  |
 | Table 1, Section 4.1 | `instances` | draws the instance files again and compares | 10 seconds |  |
-| Table 2 | `table2` | the whole table: a fixed bound of 100 on 480 instances; below it, the audit of these numbers (both bounds, all optimal dual solutions) | 2 minutes |  |
+| Table 2 | `table2` | the whole table: a fixed bound of 100 on 480 instances; below it, the audit of these numbers (both bounds, all optimal dual solutions, tolerances and residuals) | 2 minutes |  |
 | Section 4.2; Online Resource 1, Table S2 | `detection` | a second evaluation flags 334 of 337 suboptimal results, and 378 of the 773 results with an optimal decision | 10 minutes |  |
 | Sections 4.2 and 4.5 | `hardening` | Class C: effect of a bound, and agreement with enumeration | 8 minutes |  |
 | Sections 4.2 and 4.3 | `solver_effects` | Gurobi: errors for eight pairs of M and tolerance, the predicted threshold in its search, and its root bound after cuts | 30 minutes | yes |
@@ -202,13 +202,36 @@ paper) and `solvers/class_a_solver.py` (**BFBC-S**, separate distributions, Sect
 - SCIP (`pip install pyscipopt`) is optional; only one line of `table3` uses it.
 - Gurobi with a full (for example academic) licence is needed only for the rows marked "yes" above: `pip install gurobipy==13.0.2`.
 
-## 7. What Is New in Version 1.0.2
+## 7. What Is New
+
+### Version 1.0.3
+
+No recorded result of version 1.0.2 has changed; `table2_audit.csv` has three new columns. The changes are:
+
+- **BFBC-S, tangent test** (`solvers/class_a_solver.py`): after the sufficient test of Lemma 4 (Online Resource 1), the program now
+  applies the exact test, which compares the lowered variance with the smallest variance that a distribution on the integers with
+  that mean can have. A node counts as a node without a tangent point only if no point of the node keeps both lowered targets
+  attainable (safety margin 1e-6). On the instances of the paper, the first test already succeeds at every node, so results, nodes
+  and bounds are the same as before (compared on 90 instances).
+- **Assumption 2 is an input requirement.** The header of `solvers/class_a_solver.py` lists which violations the program detects.
+  `Prob.certified` says whether it could certify before the search that every decision is allowed, and `solve()` returns this as
+  `assumption2`. `python reproduce.py instances` shows that it is certified on all 614 instances of Class A with S < 1 that the
+  paper uses. Without the certificate, a forbidden decision is detected only if the search evaluates it.
+- **`table2`**: the audit counts allowed decisions and states the tolerances of its linear programs, the residual of the returned
+  multipliers, and how much a slack of the size of the tolerance lowers the smallest bound. It is a numerical cross-check, not a
+  certificate.
+- **`controls`**: the simpler bound for BFBC-S differs from the bound of the paper in three respects at once, so the comparison
+  shows the gain of the complete bound, not of the interpolation alone. The results are unchanged.
+- `python reproduce.py check` has one more line, and `tests/test_all.py` one more test (the exact tangent test against a grid
+  search on 1,500 random nodes, and the certificate against complete enumeration).
+
+### Version 1.0.2
 
 No recorded result of version 1.0.1 has changed. The changes are:
 
 - **BFBC-S** (`solvers/class_a_solver.py`): a node at which no tangent point keeps both lowered targets attainable now keeps a valid
-  bound and is split, as the paper states; before, the program stopped there. Inputs outside the domain of the method are rejected with a
-  message that names the reason. `python reproduce.py check` shows both on a small example, and `tests/test_all.py` compares 160 small
+  bound and is split, as the paper states; before, the program stopped there. Inputs that the program recognizes as outside the domain
+  of the method are rejected with a message that names the reason (version 1.0.3 says which ones). `python reproduce.py check` shows both on a small example, and `tests/test_all.py` compares 160 small
   problems with complete enumeration. On all instances of the paper, the results, nodes and bounds are the same as before.
 - **`table2`** also prints an audit of its numbers: both bounds, the search interval of the reference, the smallest bound over all
   optimal dual solutions, and ties.
@@ -216,7 +239,7 @@ No recorded result of version 1.0.1 has changed. The changes are:
   compare the three pairs with the same product instance by instance.
 - New commands: **`slope`** (the slope of Theorem 1, predicted and measured), **`paired`** (BFBC and Gurobi instance by instance) and
   **`controls`** (simpler bounds in the same search tree, Gurobi with one thread, and the inequalities of Basciftci et al.).
-- **`controls`** in short: with a bound that does not interpolate, BFBC-S needs 15 to 233 times as many nodes; without the multiplied
+- **`controls`** in short: with a simpler bound in the same search, BFBC-S needs 15 to 233 times as many nodes; without the multiplied
   constraints, BFBC is close to complete enumeration, which is faster with 8 facilities and solves no instance with 20; with one thread,
   Gurobi solves 14 of 16 instances, all more slowly than BFBC. Its 240 runs were made one at a time on the laptop of Section 8.
 - **`limits`**: its eight runs on the difficult instances of Section 4.5 were made several at a time (two solved). The paper now reports

@@ -1,7 +1,10 @@
 """Draws all instance files again from their seeds and compares them with the files in instances/.
 
 python reproduce.py instances           compare
-python reproduce.py instances --run     write files that are missing (an existing file is never changed)"""
+python reproduce.py instances --run     write files that are missing (an existing file is never changed)
+
+The command also states for which instances of Class A the solver certifies Assumption 2 before the search (every decision
+is allowed; see the header of solvers/class_a_solver.py)."""
 
 import csv
 import os
@@ -56,12 +59,38 @@ def show(folder=None):
         else:
             wrong.append(path)
     print("%d instance files: %d identical to a new draw from the seed, %d equal up to rounding." % (len(files), same, close))
+    assumption_2()
     if missing:
         print("%d files are missing, for example %s" % (len(missing), missing[0]))
     if wrong:
         print("%d files differ from a new draw, for example %s." % (len(wrong), wrong[0]))
         print("This can happen if numpy has changed its random streams. The files are the reference, not the seeds.")
     return not missing and not wrong
+
+
+def assumption_2():
+    """Class A: is Assumption 2 certified before the search (class_a_solver.Prob.certified)?"""
+    import class_a_solver as method_a
+
+    keys = sorted({(r[0], r[1], r[2]) for runs in lists.USES_A.values() for r in runs})
+    state = {}
+    for I, seed, S in keys:
+        try:
+            pr = method_a.Prob(ins.class_a(I, seed, S))
+            state[(I, seed, S)] = (pr.certified, pr.lower_side())
+        except ValueError:
+            state[(I, seed, S)] = (False, -np.inf)
+    used = [k for k in keys if k[2] < 1.0]
+    rest = [k for k in keys if k[2] >= 1.0]
+    print(
+        "Class A, Assumption 2 (every decision allowed): certified before the search on %d of the %d instances with S < 1 that the"
+        % (sum(state[k][0] for k in used), len(used))
+    )
+    print("  paper uses; there the variance exceeds the smallest attainable variance by at least %.1f on the whole range." % min(state[k][1] for k in used))
+    print(
+        "  Certified on %d of the %d instances with S = 1, which occur only in Table 2, where the forbidden decision is left out."
+        % (sum(state[k][0] for k in rest), len(rest))
+    )
 
 
 def run(folder=None, workers=1):

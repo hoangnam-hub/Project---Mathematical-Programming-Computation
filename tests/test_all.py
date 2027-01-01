@@ -111,6 +111,68 @@ def test_bfbc_s_without_a_tangent_point():
     assert solved >= 120 and split >= 40 and rejected >= 1
 
 
+def test_exact_tangent_test_and_certificate():
+    """Online Resource 1: tangent_point() returns a point only if both lowered targets are attainable, and refuses a node only
+    if no point of [t0, t1] keeps them attainable (grid search, margin 3e-6). The certificate of Assumption 2 is never given to a
+    problem with a forbidden decision."""
+    import class_a_solver as a
+
+    sv = a.smallest_variance
+    # the example of the fifth report: means 20 and 20.4, variances 0.30 and 0.28; Lemma 4's radii sum to 0.992 < 1
+    one = dict(nI=1, nJ=1, K=100, d=np.arange(1.0, 101.0), c=np.array([[1.0]]), C=np.array([10.0]), f=np.array([100.0]), mubar=np.array([20.0]), sigbar=np.array([np.sqrt(0.30)]))
+    one.update(lam_mu=np.array([[0.02]]), lam_sig=np.array([[1 / 15]]), p=225.0, r=150.0, S_mu=0.02, S_sig=1 / 15)
+    pr = a.Prob(one)
+    tc = a.tangent_point(pr, np.zeros(1), np.ones(1))[0]
+    assert 0.5 <= tc <= 1.0 and pr.certified
+    r = a.solve(pr, time_limit=30)
+    assert r["status"] == "optimal" and r["inherited"] == 0 and abs(r["obj"] - pr.enum()[0]) <= 1e-6 * abs(r["obj"])
+
+    g = np.random.default_rng(2027)
+    kinds = [dict(), dict(S_mu=0.0), dict(S_sig=0.0), dict(sd=(0.5, 1.2)), dict(S_mu=0.2, S_sig=0.7, sd=(0.45, 0.9)), dict(S_mu=0.05, S_sig=0.3, sd=(0.3, 0.7)), dict(S_mu=0.02, S_sig=0.1, sd=(0.2, 0.6))]
+    returned = refused = exact_step = 0
+    for case in range(1500):
+        I, J = int(g.integers(1, 8)), int(g.integers(1, 5))
+        try:
+            pr = a.Prob(small_class_a(g, I, J, **kinds[case % len(kinds)]))
+        except ValueError:
+            continue
+        lo = (g.uniform(0, 1, I) < 0.3).astype(float)
+        hi = np.maximum(lo, (g.uniform(0, 1, I) < 0.7).astype(float))
+        t0, t1 = pr.wt @ lo, pr.wt @ hi
+        mu, sig = (lambda t: pr.mb * (1 + pr.Sm * t)), (lambda t: pr.sb**2 * (1 - pr.Ss * t))
+        if (sig(t0) < sv(mu(t0))).any() or (sig(t1) < sv(mu(t1))).any():
+            continue  # an end of the node is a forbidden decision: outside Assumption 2
+        slope = pr.mb * pr.Sm
+        need = (t1 - t0 > 1e-12) & (slope > 0)
+        low = lambda b, t: sig(b) - (mu(b) - mu(t)) ** 2  # lowered variance at the end b for the tangent point t
+        try:
+            tc = a.tangent_point(pr, t0, t1)
+            returned += 1
+            assert (((low(t0, tc) >= sv(mu(t0)) - 1e-9) & (low(t1, tc) >= sv(mu(t1)) - 1e-9) & (tc >= t0 - 1e-12) & (tc <= t1 + 1e-12)) | ~need).all()
+            lemma4 = np.sqrt(np.maximum(sig(t0) - 0.2501, 0)) + np.sqrt(np.maximum(sig(t1) - 0.2501, 0)) >= slope * (t1 - t0)
+            exact_step += int((need & ~lemma4).any())
+        except a.NoTangent as e:
+            refused += 1
+            grid = np.linspace(0, 1, 2001)[:, None] * (t1 - t0)[None, :] + t0[None, :]
+            exists = ((low(t0, grid) >= sv(mu(t0)) + 3e-6) & (low(t1, grid) >= sv(mu(t1)) + 3e-6)).any(0)
+            assert not (e.sites & exists).any()
+    assert returned >= 300 and refused >= 300 and exact_step >= 10
+
+    certified = 0
+    for case in range(200):
+        inst = small_class_a(g, int(g.integers(1, 8)), int(g.integers(1, 5)), **kinds[case % len(kinds)])
+        try:
+            pr = a.Prob(inst)
+        except ValueError:
+            continue
+        try:
+            pr.enum()
+            certified += int(pr.certified)
+        except ValueError:
+            assert not pr.certified  # a forbidden decision exists
+    assert certified >= 50
+
+
 def test_simple_bounds_are_valid():
     """the weaker bounds of the command controls never exceed the cost of a decision of their node, and their trees end at the optimum"""
     import class_a_solver as a

@@ -9,21 +9,36 @@ affine in tau. By (b), the site cost is at least (1-w) v(m0, y) + w v(m1, y) wit
 are replaced by cuts, and the products w*y_i by a linear relaxation that is exact at a single decision.
 The worst-case problems, their cuts and the evaluation of a decision are coded in class_a_oracle.c.
 
-A NODE WITHOUT A TANGENT POINT. The interpolation needs a tangent point for which both lowered targets stay attainable
-(Lemma 4 of Online Resource 1). If a site has no such point on a node, node_bound raises NoTangent, and solve() gives the
-node the larger of the bound of its parent and the bound with zero service costs, and splits it. The method stays exact:
-a node with one decision is evaluated directly.
+A NODE WITHOUT A TANGENT POINT. The interpolation needs a tangent point t_c in [t0, t1] for which both lowered targets stay
+attainable (Lemma 4 of Online Resource 1). tangent_point() looks for one in three steps. The first two use the sufficient
+condition of Lemma 4 (lowered variance >= 1/4). The third is exact: a mean m can be attained on the integers with every
+variance from (m - floor(m)) (ceil(m) - m) on, so the lowered variance is compared with this number at both ends (with a
+safety margin of 1e-6). If the third step finds no point either, no tangent point exists (up to this margin): node_bound
+raises NoTangent, and solve() gives the node the larger of the bound of its parent and the bound with zero service costs,
+and splits it. The method stays exact: a node with one decision is evaluated directly.
 
-UNSUPPORTED INPUT is rejected with a ValueError that names the reason: a support other than 1, ..., K, effects that are not
-proportional (Assumption 2), or a decision with an empty ambiguity set.
+INPUT REQUIREMENTS. BFBC-S needs (1) the demand values 1, ..., K, (2) proportional effects, and (3) that every decision is
+allowed (non-empty ambiguity set at every site). (1), (2) and (3) together are Assumption 2 of the paper in the form that the
+program supports. What the program detects:
+  (1) and (2)  always, in Prob(): ValueError that names the reason.
+  (3)          in Prob(): the mean range and the upper side of the moment polygon, exactly, for all decisions (both tests are
+               linear or convex in tau, so the two extreme decisions decide them); ValueError.
+               In Prob(): the lower side for all decisions at once if  variance(tau) >= (m - floor(m)) (ceil(m) - m) with
+               m = mean(tau) holds on the whole range of tau (a sufficient test, exact per piece). Then .certified is True:
+               every decision is allowed, and solve() returns assumption2 = "certified".
+               Otherwise .certified is False. The lower side is then tested only at the decisions that are evaluated
+               (ValueError there). A decision that the search discards without evaluating it is not tested, and solve()
+               returns assumption2 = "not certified": the result is then valid only if the input satisfies (3).
 
 A SIMPLER BOUND FOR COMPARISON (solve(..., bound="simple"); command controls). The same tree, local search and branching rule,
 but the node bound uses no interpolation: the service costs are taken at the upper decision of the node, where they are
 smallest, and the distribution of every site may be any one whose mean and second moment lie in the ranges that the node
-allows. The paper does not use this bound; it shows what the interpolation bound contributes.
+allows. It differs from the bound of BFBC-S in three respects at once (no interpolation of the two extreme decisions, a
+relaxed moment region, service costs frozen at the upper decision). The paper does not use it; it shows what the complete
+bound of BFBC-S contributes, not the effect of the interpolation alone.
 
 Prob(instance)  prepares an instance;  .F(y) cost of a decision;  .enum() complete enumeration
-solve(prob)     branch and bound; returns status, obj, bound, y, nodes, seconds, root_bound, inherited, lps"""
+solve(prob)     branch and bound; returns status, obj, bound, y, nodes, seconds, root_bound, inherited, lps, assumption2"""
 
 import ctypes
 import heapq
@@ -43,6 +58,13 @@ INF = highspy.kHighsInf
 
 
 EMPTY = "a decision has an empty ambiguity set; BFBC-S needs that every decision is allowed (Assumption 2)"
+MARGIN = 1e-6  # safety margin of the exact tangent test, in units of the variance
+
+
+def smallest_variance(m):
+    """smallest variance of a distribution on the integers with the mean m: (m - floor(m)) (ceil(m) - m); 0 at an integer"""
+    frac = m - np.floor(m)
+    return frac * (1 - frac)
 
 
 class NoTangent(Exception):
@@ -90,6 +112,27 @@ class Prob:
             S2 = s.sb**2 * (1 - s.Ss * t) + mu**2
             if (mu < 1).any() or (mu > s.K).any() or (S2 > (1 + s.K) * mu - s.K + 1e-9 * (1 + S2)).any() or (S2 < mu**2).any():
                 raise ValueError(EMPTY)
+        s.certified = bool(s.lower_side() >= 0)
+
+    def lower_side(s):
+        """smallest value of  variance(tau) - smallest_variance(mean(tau))  over the whole range of tau of every site.
+        If it is not negative, every decision is allowed at the lower side of the moment polygon. On each piece between two
+        integer means the function is a convex quadratic in the mean, so its minimum is computed exactly."""
+        worst = np.inf
+        for j in range(s.J):
+            T = s.wt[j].sum()
+            var = lambda t: s.sb[j] ** 2 * (1 - s.Ss * t)  # noqa: E731
+            m0, m1 = s.mb[j], s.mb[j] * (1 + s.Sm * T)
+            if m1 - m0 <= 1e-12 * max(1.0, abs(m0)):  # the mean does not move; the variance is affine in tau
+                worst = min(worst, min(var(0.0), var(T)) - smallest_variance(m0))
+                continue
+            slope = (var(T) - var(0.0)) / (m1 - m0)  # change of the variance per unit of the mean
+            cuts = np.r_[m0, np.arange(np.floor(m0) + 1, np.ceil(m1)), m1]
+            for a, b in zip(cuts[:-1], cuts[1:]):
+                k = np.floor((a + b) / 2)
+                g = lambda m: var(0.0) + slope * (m - m0) - (m - k) * (k + 1 - m)  # noqa: E731
+                worst = min(worst, g(a), g(b), g(min(max(k + (1 - slope) / 2, a), b)))
+        return worst
 
     def ok(s):
         """raises a ValueError if the compiled code met targets outside the moment polygon"""
@@ -212,11 +255,13 @@ class SimpleBound:
 
 
 def tangent_point(pr, t0, t1):
-    """tangent point t_c of every site on the node with tau in [t0, t1]; raises NoTangent if a site has none.
+    """tangent point t_c in [t0, t1] of every site on the node with tau in [t0, t1]; raises NoTangent if a site has none.
 
     With the tangent at t_c, the lowered second moment at the end t_b exceeds the squared mean by
-    sig2(t_b) - (mu(t_b) - mu(t_c))^2. Lemma 4 asks for at least 1/4 (the support is 1, ..., K). Where t_c = t_b, or where the
-    mean does not move, the target at t_b is the true target of an allowed decision, and nothing has to be tested."""
+    sig2(t_b) - (mu(t_b) - mu(t_c))^2, the lowered variance. The lowered target is attainable if and only if this is at
+    least smallest_variance(mu(t_b)), which is at most 1/4 (the support is 1, ..., K). Lemma 4 asks for at least 1/4, a
+    sufficient condition; the first two choices below use it, and the third uses the exact number. Where t_c = t_b, or
+    where the mean does not move, the target at t_b is the true target of an allowed decision, and nothing has to be tested."""
     mu2 = pr.mb**2
     slope = pr.mb * pr.Sm * np.ones(pr.J)  # change of the mean per unit of tau
     sig = lambda t: pr.sb**2 * (1 - pr.Ss * t)
@@ -224,15 +269,24 @@ def tangent_point(pr, t0, t1):
     with np.errstate(divide="ignore", invalid="ignore"):
         reach = np.where(slope > 0, np.sqrt(np.maximum(0.98 * (sig(t1) - 0.26), 0) / mu2) / pr.Sm, INF)
     tc = np.maximum((t0 + t1) / 2, t1 - reach)
-    fixed = (t1 - t0 <= 1e-12) | (slope == 0)  # the targets do not need a tangent
+    fixed = (t1 - t0 <= 1e-12) | (slope == 0)  # the mean is constant on the node: no tangent is needed
     good = fixed | (sig(t0) - mu2 * (pr.Sm * (tc - t0)) ** 2 > 0.25)
     if not good.all():
-        # second choice: Lemma 4 holds at both ends for every point of [t1 - a1, t0 + a0]
+        # second choice: the condition of Lemma 4 holds at both ends for every point of [t1 - a1, t0 + a0]
         with np.errstate(divide="ignore", invalid="ignore"):
             a0 = np.where(slope > 0, np.sqrt(np.maximum(sig(t0) - 0.2501, 0)) / slope, INF)
             a1 = np.where(slope > 0, np.sqrt(np.maximum(sig(t1) - 0.2501, 0)) / slope, INF)
         second = np.clip((t0 + t1) / 2, t1 - a1, np.maximum(t0 + a0, t1 - a1))
         tc = np.where(good, tc, second)
+        good = good | (t1 - a1 <= t0 + a0)
+    if not good.all():
+        # third choice, exact: both lowered targets are attainable for every point of [t1 - a1, t0 + a0], where the radii
+        # now use the smallest attainable variance at the mean of each end instead of 1/4 (safety margin MARGIN)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            a0 = np.where(slope > 0, np.sqrt(np.maximum(sig(t0) - smallest_variance(pr.mb * (1 + pr.Sm * t0)) - MARGIN, 0)) / slope, INF)
+            a1 = np.where(slope > 0, np.sqrt(np.maximum(sig(t1) - smallest_variance(pr.mb * (1 + pr.Sm * t1)) - MARGIN, 0)) / slope, INF)
+        third = np.clip((t0 + t1) / 2, t1 - a1, np.maximum(t0 + a0, t1 - a1))
+        tc = np.where(good, tc, third)
         good = good | (t1 - a1 <= t0 + a0)
         if not good.all():
             raise NoTangent(~good)
@@ -454,4 +508,5 @@ def solve(pr, time_limit=600, gap=1e-6, log=False, bound="interpolation", trace=
         heuristic=heur,
         inherited=inherited,
         lps=pr.lps - lps0,
+        assumption2="certified" if pr.certified else "not certified",
     )

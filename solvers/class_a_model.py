@@ -143,10 +143,10 @@ def worst_case_dual(inst, theta, mu, S, M=INF, eps_mu=0.0, eps_lo=1.0, eps_hi=1.
     return (x.reshape(B, 5) * obj).sum(axis=1).reshape(n, J)
 
 
-def minimal_cap(inst, theta, mu, S, W, eps_mu=0.0, eps_lo=1.0, eps_hi=1.0, rel_tol=1e-7):
+def minimal_cap(inst, theta, mu, S, W, eps_mu=0.0, eps_lo=1.0, eps_hi=1.0, rel_tol=1e-7, abs_tol=0.0):
     """t[n, j] = smallest common cap on (delta1, delta2, gamma1, gamma2) under which the capped dual
-    still attains W[n, j] (up to rel_tol); also returns delta = delta1-delta2 and gamma = gamma1-gamma2
-    of that solution."""
+    still attains W[n, j] (up to the slack rel_tol * max(1, |W|) + abs_tol); also returns delta = delta1-delta2 and
+    gamma = gamma1-gamma2 of that solution."""
     n, J, K = theta.shape
     B, d = n * J, inst["d"]
     T1 = sp.csr_matrix(np.column_stack([np.ones(K), d, -d, d**2, -(d**2), np.zeros(K)]))
@@ -162,7 +162,7 @@ def minimal_cap(inst, theta, mu, S, W, eps_mu=0.0, eps_lo=1.0, eps_hi=1.0, rel_t
     A = sp.vstack([A1, A2, A3], format="csr")
     Wf = W.reshape(B)
     rlb = np.concatenate([theta.reshape(-1), np.full(B, -INF), np.full(4 * B, -INF)])
-    rub = np.concatenate([np.full(B * K, INF), Wf + rel_tol * np.maximum(1.0, np.abs(Wf)), np.zeros(4 * B)])
+    rub = np.concatenate([np.full(B * K, INF), Wf + rel_tol * np.maximum(1.0, np.abs(Wf)) + abs_tol, np.zeros(4 * B)])
     cvec = np.tile([0.0, 0.0, 0.0, 0.0, 0.0, 1.0], B)
     lb = np.tile([-INF, 0.0, 0.0, 0.0, 0.0, 0.0], B)
     z = _lp(cvec, A, rlb, rub, lb, INF, "minimal cap").reshape(B, 6)

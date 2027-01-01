@@ -89,7 +89,7 @@ whose value in the linear program is closest to 1/2, with a small preference for
 "all open" and from "all closed" gives starting decisions; it opens or closes one facility at a time (Class A: it may also exchange
 two). The rounded solution of each node is improved in the same way.
 
-- Class A: the tangent point t_c is the midpoint of [t_0, t_1], moved towards t_1 where Lemma 4 (Online Resource 1) requires it. At most 40 linear programs are solved at a node. A node passes the
+- Class A: the tangent point t_c is the midpoint of [t_0, t_1], moved towards t_1 where Lemma 4 (Online Resource 1) requires it. If this and a second choice by the sufficient condition of Lemma 4 fail, the exact condition is used; only if that fails too, the node is treated as a node without a tangent point. At most 40 linear programs are solved at a node. A node passes the
   points of its last three rounds of cuts on to its children.
 - Class B: at most 60 rounds of constraint generation per node with at most 400 new constraints per round; the rounds stop early when
   the bound no longer improves. A constraint that has been inactive in eight consecutive linear programs moves to a pool and returns

@@ -14,11 +14,16 @@ Example of the introduction (5 facilities, S=0.9, seed 1): reported -2353, true 
 The returned set costs -17205, a loss of 14%; the loss is larger on 42 of the 242 instances with a suboptimal set.
 Mixed-integer programs: 4 of 4 give the same decision and value.
 
-Audit of these numbers on all 161160 decisions of the 480 instances (see the header of experiments/table2.py):
+Audit of these numbers on all 161160 allowed decisions of the 480 instances (see the header of experiments/table2.py):
+  (120 forbidden decisions, one in each instance with S = 1, are left out.)
   Bound of 100 on the mean multiplier only: the second-moment multiplier of the solution is at most 2.315 (revenue inside)
     and 3.968 (outside). A bound of 100 on it is never active, so the table holds for the model with both bounds.
   Reference without a bound: the mean multiplier is at most 1545.9 and the second-moment multiplier at most 14.603 in absolute
     value, inside the search interval [-1e5, 1e5], which is therefore not active.
-  Smallest bound over all optimal dual solutions (a linear program on the optimal face): between 146 and 1173; it
-    differs from the column 'largest multiplier' of the table by at most 5.9e-08.
+  Smallest bound over all optimal dual solutions (a linear program with the row 'dual value <= optimal value'): between
+    146 and 1173; it differs from the column 'largest multiplier' of the table by at most 5.9e-08.
+    This is a numerical cross-check of two computations, not a certificate: HiGHS solves the linear programs with its
+    default feasibility tolerances of 1e-7. At the returned multipliers, the dual value exceeds the optimal value by at
+    most 2.4e-08 (6.0e-12 relative to the value) on the 480 instances. A slack of 1e-07 in this row, the size of the tolerance,
+    lowers the bound by at most 9.4e-04 (1.7e-06 relative).
   The optimal decision is unique on 480 of the 480 instances (second-best cost at least 1.1e-05 above, relative).

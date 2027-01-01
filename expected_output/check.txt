@@ -12,5 +12,6 @@ Quick check of the installation
    Class C (network hardening): BFBC returns the enumerated optimum                           ok (1831.167)
    Class C: the standard formulation, M = 10, returns the optimum                             ok 
    BFBC-S, no tangent point at the root node: the node is split, and both decisions are evaluated ok (costs 1500 and 111.16)
-   BFBC-S rejects a problem with a forbidden decision with a clear message                    ok 
-   ALL CHECKS PASSED (19 seconds)
+   BFBC-S, exact tangent test: a tangent point is found where the sufficient test of Lemma 4 finds none ok (tangent point 0.5000; Assumption 2 certified before the search)
+   BFBC-S rejects a problem in which an evaluated decision is forbidden, with a clear message ok 
+   ALL CHECKS PASSED (18 seconds)

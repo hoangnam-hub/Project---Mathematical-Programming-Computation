@@ -2,7 +2,10 @@
 
 Part KA, Class A.  BFBC-S against the same tree, local search and branching rule with a simpler bound ("simple"): the service
                    costs are taken at the upper decision of the node, and the distribution of a site is any one whose mean and
-                   second moment lie in the ranges of the node. 32 instances, 300 seconds.
+                   second moment lie in the ranges of the node. 32 instances, 300 seconds. The simpler bound differs from the
+                   bound of BFBC-S in three respects at once (the smallest instead of the worst-case expected cost, a relaxed
+                   moment region, frozen service costs), so the comparison shows the gain of the complete bound of Section
+                   3.4 and does not isolate the effect of the interpolation alone.
 Part KB, Class B.  BFBC ("full") against the same tree with (a) the multiplied relaxation and its starting constraints only,
                    without separation ("start"), and (b) the bound of problem (24) alone ("simple"). The 40 instances of
                    Table 5, of which six have a forbidden decision, and the eight difficult instances of Section 4.5; 300 s.

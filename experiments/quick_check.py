@@ -114,11 +114,21 @@ def main():
         r["status"] == "optimal" and r["inherited"] == 1 and r["nodes"] == 3 and near(r["root_bound"], -4400.0) and near(r["obj"], 111.15862068965544),
         "(costs 1500 and %.2f)" % r["obj"],
     )
+    # the sufficient test of Lemma 4 finds no tangent point here, but the exact test does (means 20 and 20.4, variances 0.30 and 0.28)
+    narrow = dict(small, sigbar=np.array([np.sqrt(0.30)]), lam_mu=np.array([[0.02]]), lam_sig=np.array([[1 / 15]]), S_mu=0.02, S_sig=1 / 15)
+    pr = method_a.Prob(narrow)
+    r = method_a.solve(pr)
+    tc = float(method_a.tangent_point(pr, np.zeros(1), np.ones(1))[0])
+    check(
+        "BFBC-S, exact tangent test: a tangent point is found where the sufficient test of Lemma 4 finds none",
+        r["status"] == "optimal" and r["inherited"] == 0 and 0.5 <= tc <= 1.0 and near(r["obj"], pr.enum()[0]) and r["assumption2"] == "certified",
+        "(tangent point %.4f; Assumption 2 certified before the search)" % tc,
+    )
     try:
         method_a.solve(method_a.Prob(dict(small, mubar=np.array([20.5]), sigbar=np.array([0.3]))))  # variance 0.09 at the mean 20.5
         rejected = False
     except ValueError:
         rejected = True
-    check("BFBC-S rejects a problem with a forbidden decision with a clear message", rejected)
+    check("BFBC-S rejects a problem in which an evaluated decision is forbidden, with a clear message", rejected)
     print("   %s (%.0f seconds)" % ("ALL CHECKS PASSED" if not failed else "%d CHECKS FAILED" % len(failed), time.time() - t0))
     return not failed
